@@ -1,3 +1,21 @@
+Package: com.andrewcolumbus.6switch
+Name: 6Switch
+Description: An app switcher with previews, toggles and media controls.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Architecture: iphoneos-arm
+Version: 1.0
+Installed-Size: 72
+Icon: file:///Library/Application%20Support/6Switch/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.6switch/depiction.html
+Filename: debs/com.andrewcolumbus.6switch_1.0_iphoneos-arm.deb
+Size: 33710
+MD5sum: dd6013669170bd374dfec01079dce330
+SHA1: 4e598526854b565f36790df38275f53148b0f940
+SHA256: 76341b167d85f8d8172a92c8e7a144c03ecb9357e795934c517d1688d9e38657
+
 Package: com.andrewcolumbus.hellosix
 Name: HelloSix
 Description: Shows an alert when SpringBoard starts.

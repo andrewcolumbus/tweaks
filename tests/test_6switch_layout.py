@@ -1,0 +1,72 @@
+"""Runs 6Switch's layout code on this Mac. Run with: python3 -m unittest discover tests"""
+
+import ctypes
+import subprocess
+import tempfile
+import unittest
+from ctypes import c_bool, c_float, c_int
+from pathlib import Path
+
+SOURCE = Path(__file__).parent.parent / "6Switch" / "SXLayout.c"
+SCREENS = {"iPhone 4S": (320, 480), "iPhone 5": (320, 568), "iPad": (768, 1024)}
+
+
+class Metrics(ctypes.Structure):
+    _fields_ = [("trayHeight", c_float), ("cardWidth", c_float), ("cardHeight", c_float)]
+
+
+class LayoutTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        library = Path(tmp.name) / "layout.dylib"
+        subprocess.run(["cc", "-Wall", "-Werror", "-shared", "-o", library, SOURCE], check=True)
+        cls.c = ctypes.CDLL(str(library))
+        for name, result, arguments in (
+            ("SXMetricsForScreen", Metrics, [c_float, c_float, c_bool]),
+            ("SXCardX", c_float, [c_int, Metrics]),
+            ("SXContentWidth", c_float, [c_int, Metrics]),
+            ("SXDragOffset", c_float, [c_float]),
+            ("SXDragAlpha", c_float, [c_float, c_float]),
+            ("SXShouldClose", c_bool, [c_float, c_float, c_float]),
+        ):
+            function = getattr(cls.c, name)
+            function.restype, function.argtypes = result, arguments
+
+    def test_tray_leaves_part_of_the_app_visible_on_every_screen(self):
+        for name, (width, height) in SCREENS.items():
+            for landscape in (False, True):
+                with self.subTest(name, landscape=landscape):
+                    m = self.c.SXMetricsForScreen(width, height, landscape)
+                    self.assertLessEqual(m.trayHeight, 0.56 * (width if landscape else height))
+                    self.assertGreaterEqual(m.cardHeight, 80)
+                    self.assertGreaterEqual(m.cardWidth, 48)
+
+    def test_size_does_not_depend_on_which_way_round_the_screen_is_given(self):
+        a = self.c.SXMetricsForScreen(320, 568, True)
+        b = self.c.SXMetricsForScreen(568, 320, True)
+        self.assertEqual((a.trayHeight, a.cardWidth), (b.trayHeight, b.cardWidth))
+
+    def test_cards_do_not_overlap_and_fit_the_content(self):
+        m = self.c.SXMetricsForScreen(320, 480, False)
+        self.assertGreater(self.c.SXCardX(1, m), self.c.SXCardX(0, m) + m.cardWidth)
+        self.assertGreater(self.c.SXContentWidth(3, m), self.c.SXCardX(2, m) + m.cardWidth)
+
+    def test_only_an_upward_swipe_closes(self):
+        self.assertTrue(self.c.SXShouldClose(-80, 0, 140), "dragged far enough")
+        self.assertTrue(self.c.SXShouldClose(-20, -900, 140), "flicked")
+        self.assertFalse(self.c.SXShouldClose(-20, 0, 140), "short drag")
+        self.assertFalse(self.c.SXShouldClose(-5, -900, 140), "a twitch")
+        self.assertFalse(self.c.SXShouldClose(-80, 500, 140), "changed their mind")
+        self.assertFalse(self.c.SXShouldClose(120, 900, 140), "pulled down")
+
+    def test_drag_follows_the_finger_up_and_resists_down(self):
+        self.assertEqual(self.c.SXDragOffset(-40), -40)
+        self.assertEqual(self.c.SXDragOffset(40), 10)
+        self.assertEqual(self.c.SXDragAlpha(30, 140), 1)
+        self.assertAlmostEqual(self.c.SXDragAlpha(-500, 140), 0.3, places=5)
+
+
+if __name__ == "__main__":
+    unittest.main()

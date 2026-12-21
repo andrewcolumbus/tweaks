@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 114">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d6d80"/><stop offset="1" stop-color="#1a212a"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc766"/><stop offset="1" stop-color="#e07f0c"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9e0e7"/>
+    </linearGradient>
+    <filter id="drop" x="-30%" y="-20%" width="160%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.500" flood-color="#000" flood-opacity=".6"/>
+    </filter>
+  </defs>
+  <rect width="114" height="114" fill="url(#bg)"/>
+  <g filter="url(#drop)" fill="url(#side)">
+    <rect x="11" y="40" width="34" height="50" rx="5"/>
+    <rect x="69" y="40" width="34" height="50" rx="5"/>
+  </g>
+  <rect filter="url(#drop)" x="34" y="20" width="46" height="68" rx="6" fill="url(#card)"/>
+  <path d="M57 34l16 18H63.500v20h-13V52H41z" fill="url(#side)"/>
+</svg>
