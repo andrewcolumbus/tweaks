@@ -1,0 +1,16 @@
+{
+  "how_to": [
+    "Install it, then let SpringBoard restart.",
+    "Look at the Clock icon. There is nothing to set up."
+  ],
+  "features": [
+    "Hour and minute hands that always match the status bar.",
+    "A second hand that ticks while the home screen is showing, and rests while you use an app.",
+    "Works on the home screen, in the dock, in folders and in the app switcher.",
+    "Draws on Apple's own icon, so the iPhone and iPad each keep their own look.",
+    "Leaves the icon alone if a theme has replaced it."
+  ],
+  "changes": [
+    {"version": "1.0", "date": "2026-12-21", "notes": ["First release."]}
+  ]
+}

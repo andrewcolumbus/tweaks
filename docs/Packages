@@ -52,6 +52,24 @@ MD5sum: 1191d913a037557ec56d36c2bf5e75cb
 SHA1: f0245403fee1fe21aca6650b9a32c679d217012c
 SHA256: 596e6c5592aaf0cbb7329c132793c6e90ed764af99ef7f4b0650b0f80b42ced7
 
+Package: com.andrewcolumbus.liveclock
+Name: LiveClock
+Description: Makes the Clock icon on the home screen show the real time, with a moving second hand.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Architecture: iphoneos-arm
+Version: 1.0
+Installed-Size: 64
+Icon: file:///Library/Application%20Support/LiveClock/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.liveclock/depiction.html
+Filename: debs/com.andrewcolumbus.liveclock_1.0_iphoneos-arm.deb
+Size: 27854
+MD5sum: 97b3dbf7cd9f1430033f0caa2f1de60c
+SHA1: 2a104059dd7d0337aa34361467ee6f89c76f4cca
+SHA256: 5bd01da578af8a1ece44c36ed760c85c5809152fc589e0a6422468afdaea87fe
+
 Package: com.andrewcolumbus.slimbanners
 Name: SlimBanners
 Description: Shrinks notification banners to one line that covers only the status bar.

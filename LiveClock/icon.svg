@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 114">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb54a"/><stop offset="1" stop-color="#d4570a"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfdfd"/><stop offset=".5" stop-color="#b9bcc1"/><stop offset="1" stop-color="#7d8188"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3e4e8"/>
+    </linearGradient>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.500" flood-color="#5a1e00" flood-opacity=".6"/>
+    </filter>
+    <filter id="hands" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="1.500" stdDeviation="1" flood-color="#000" flood-opacity=".4"/>
+    </filter>
+  </defs>
+  <rect width="114" height="114" fill="url(#bg)"/>
+  <circle cx="57" cy="57" r="43" fill="url(#rim)" filter="url(#drop)"/>
+  <circle cx="57" cy="57" r="36.500" fill="url(#face)" stroke="#5f636a" stroke-width="1"/>
+  <g stroke="#2b2d31" stroke-width="5">
+    <path d="M57 23.500v8M57 82.500v8M23.500 57h8M82.500 57h8"/>
+  </g>
+  <g filter="url(#hands)" stroke-linecap="round" fill="none">
+    <path d="M57 57L41 47.500" stroke="#1d1f22" stroke-width="7.500"/>
+    <path d="M57 57L72 34" stroke="#1d1f22" stroke-width="6"/>
+    <path d="M51 47L69.500 78" stroke="#e02318" stroke-width="3.500"/>
+    <circle cx="57" cy="57" r="5" fill="#e02318"/>
+  </g>
+</svg>
