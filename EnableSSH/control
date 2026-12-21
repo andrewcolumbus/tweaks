@@ -1,0 +1,9 @@
+Package: com.andrewcolumbus.enablessh
+Name: Enable SSH
+Version: 1.0
+Architecture: iphoneos-arm
+Description: Turns the OpenSSH server back on after Skeuse Manager turned it off.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Networking
+Depends: openssh, firmware (>= 6.0)

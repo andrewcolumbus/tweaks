@@ -26,7 +26,8 @@ for tweak in "$@"; do
     exit 1; }
   echo "Building $tweak $(field Version)"
   (cd "$tweak" && gmake clean package FINALPACKAGE=1)
-  scripts/check-ios6.sh "$tweak/packages/$deb"
+  # A null.mk package has only install scripts, so there is no binary to check.
+  grep -qs '/null\.mk' "$tweak/Makefile" || scripts/check-ios6.sh "$tweak/packages/$deb"
   cp "$tweak/packages/$deb" docs/debs/
 done
 

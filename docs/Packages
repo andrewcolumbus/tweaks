@@ -160,6 +160,24 @@ MD5sum: 7f47e9994af064b078edad160f5c8a29
 SHA1: d68ccc40f44e2aad44778e900501769ccb841203
 SHA256: c9ccbff6028d90a0d7953fe7a0f1640a29a4fb2d2f370550e78d73fc5be4e0ac
 
+Package: com.andrewcolumbus.enablessh
+Name: Enable SSH
+Description: Turns the OpenSSH server back on after Skeuse Manager turned it off.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Networking
+Depends: openssh, firmware (>= 6.0)
+Architecture: iphoneos-arm
+Version: 1.0
+Installed-Size: 16
+Icon: file:///Library/Application%20Support/EnableSSH/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.enablessh/depiction.html
+Filename: debs/com.andrewcolumbus.enablessh_1.0_iphoneos-arm.deb
+Size: 14492
+MD5sum: 5a42d7d9335d5007a3fcd48d167be0e5
+SHA1: 9ca733947a67dcc7a3fbb5d07bfe93701995f5a3
+SHA256: a966eaad01aa70b5af66ea27ab0c8d73cf1c7abfe55a5bb3249ec03127e1e597
+
 Package: com.andrewcolumbus.hellosix
 Name: HelloSix
 Description: Shows an alert when SpringBoard starts.

@@ -1,0 +1,14 @@
+#!/bin/sh
+# "Turn SSH off" in Skeuse Manager runs "launchctl unload -w", which marks sshd as disabled for good.
+# OpenSSH's own script loads it without -w, so reinstalling that doesn't help. "load -w" clears the mark.
+# Skeuse has the plist in both folders. They share one label, so launchd skips the second.
+for plist in /System/Library/LaunchDaemons/com.openssh.sshd.plist /Library/LaunchDaemons/com.openssh.sshd.plist; do
+    [ -f "$plist" ] && /bin/launchctl load -w "$plist"
+done
+
+if /bin/launchctl list | grep -q com.openssh.sshd; then
+    echo "SSH is on. If you never changed the password, it is alpine: change it now with passwd."
+else
+    echo "SSH is still off: launchd did not load com.openssh.sshd."
+fi
+exit 0

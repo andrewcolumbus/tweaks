@@ -1,0 +1,16 @@
+{
+  "tagline": "Turns SSH back on after Skeuse Manager turned it off.",
+  "how_to": [
+    "Install it. SSH comes on right away, without a restart.",
+    "Change the password at once. It starts as alpine, which everyone knows, and anyone on your Wi-Fi can try it. Connect from a computer as root, then run passwd.",
+    "Run passwd mobile too, which changes the password of the phone's other user.",
+    "Remove this package whenever you like. SSH stays on."
+  ],
+  "features": [
+    "Clears the mark that keeps OpenSSH off for good. Reinstalling OpenSSH doesn't clear it.",
+    "Runs once, when you install it. Nothing stays running."
+  ],
+  "changes": [
+    {"version": "1.0", "date": "2026-12-21", "notes": ["First release."]}
+  ]
+}
