@@ -1,0 +1,10 @@
+{
+	entry = {
+		bundle = DeezNotificationsPrefs;
+		cell = PSLinkCell;
+		detail = DeezNotificationsPrefsController;
+		icon = icon.png;
+		isController = 1;
+		label = DeezNotifications;
+	};
+}
