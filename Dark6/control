@@ -1,0 +1,9 @@
+Package: com.andrewcolumbus.dark6
+Name: Dark6
+Version: 1.0
+Architecture: iphoneos-arm
+Description: Dark mode for all of iOS 6, in Dark, OLED Black or Dark Blue.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 6.0), firmware (<< 7.0)

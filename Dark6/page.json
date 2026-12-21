@@ -1,0 +1,19 @@
+{
+  "tagline": "Dark mode for all of iOS 6.",
+  "how_to": [
+    "Install it, then let SpringBoard restart.",
+    "Open Settings, then Dark6, and pick Dark, OLED Black or Dark Blue.",
+    "Tap Respring to see the theme everywhere."
+  ],
+  "features": [
+    "Three themes: Dark, OLED Black and Dark Blue.",
+    "Darkens Apple's apps and App Store apps, with a switch for each app.",
+    "Dark alerts and a dark keyboard, which you can turn off.",
+    "Lightens text only where the background behind it is dark.",
+    "Web pages keep their own colors. Notes, Reminders, Game Center and iBooks start switched off, because they are drawn as paper, felt and wood."
+  ],
+  "settings": "Settings \u203a Dark6",
+  "changes": [
+    {"version": "1.0", "date": "2026-12-21", "notes": ["First release."]}
+  ]
+}
