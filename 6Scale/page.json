@@ -1,0 +1,29 @@
+{
+  "tagline": "Your Tailscale network on iOS 6, with MagicDNS.",
+  "how_to": [
+    "Install it, then let SpringBoard restart.",
+    "Open Settings, tap 6Scale and turn it on.",
+    "Tap Log In, scan the code with another phone or open the address on a computer, then log in to Tailscale.",
+    "Use your machines by name in Safari, SSH and other apps."
+  ],
+  "features": [
+    "Connects directly to your other machines when it can, and through Tailscale's relays when it can't.",
+    "MagicDNS: reach a machine by its short name or its full name.",
+    "Shows your machines, and whether each one is online.",
+    "Follows your network's access rules, and can block all incoming connections.",
+    "Shows the VPN symbol in the status bar.",
+    "Has a 6scale command for the terminal.",
+    "Can't use exit nodes, subnet routes or IPv6.",
+    "It is an independent app, not made or supported by Tailscale. iOS 6 no longer gets security updates, so use access rules to limit what this device can reach."
+  ],
+  "settings": "Settings › 6Scale",
+  "changes": [
+    {
+      "version": "1.0",
+      "date": "2026-12-21",
+      "notes": [
+        "First release."
+      ]
+    }
+  ]
+}

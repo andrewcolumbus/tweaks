@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- "when" is our own key: RootController.m only shows an item in that state. -->
+<plist version="1.0">
+<dict>
+	<key>title</key><string>6Scale</string>
+	<key>items</key>
+	<array>
+		<dict><key>cell</key><string>PSGroupCell</string><key>id</key><string>main</string></dict>
+		<dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>6Scale</string><key>key</key><string>wanted</string>
+			<key>get</key><string>readSetting:</string><key>set</key><string>changeSetting:specifier:</string><key>when</key><string>running</string></dict>
+
+		<dict><key>cell</key><string>PSGroupCell</string><key>when</key><string>login</string></dict>
+		<dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Log In</string><key>detail</key><string>SSLoginController</string><key>when</key><string>login</string></dict>
+
+		<dict><key>cell</key><string>PSGroupCell</string><key>when</key><string>on</string></dict>
+		<dict><key>cell</key><string>PSTitleValueCell</string><key>label</key><string>Name</string><key>key</key><string>name</string><key>get</key><string>readText:</string><key>when</key><string>on</string></dict>
+		<dict><key>cell</key><string>PSTitleValueCell</string><key>label</key><string>Address</string><key>key</key><string>ip</string><key>get</key><string>readText:</string><key>when</key><string>on</string></dict>
+		<dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Machines</string><key>detail</key><string>SSMachinesController</string><key>when</key><string>on</string></dict>
+
+		<dict><key>cell</key><string>PSGroupCell</string><key>id</key><string>names</string><key>when</key><string>running</string></dict>
+		<dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>MagicDNS</string><key>key</key><string>dns</string>
+			<key>get</key><string>readSetting:</string><key>set</key><string>changeSetting:specifier:</string><key>when</key><string>running</string></dict>
+
+		<dict><key>cell</key><string>PSGroupCell</string><key>when</key><string>running</string><key>footerText</key><string>Other machines can't start connections to this device.</string></dict>
+		<dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Block Incoming</string><key>key</key><string>shields</string>
+			<key>get</key><string>readSetting:</string><key>set</key><string>changeSetting:specifier:</string><key>when</key><string>running</string></dict>
+
+		<dict><key>cell</key><string>PSGroupCell</string><key>when</key><string>known</string></dict>
+		<dict><key>cell</key><string>PSButtonCell</string><key>label</key><string>Log Out</string><key>action</key><string>askLogOut</string><key>when</key><string>known</string></dict>
+	</array>
+</dict>
+</plist>

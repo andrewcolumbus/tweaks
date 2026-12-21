@@ -1,3 +1,21 @@
+Package: com.andrewcolumbus.6scale
+Name: 6Scale
+Description: Connects iOS 6 to your Tailscale network, with MagicDNS. An independent app, not made by Tailscale.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Networking
+Depends: mobilesubstrate, preferenceloader, firmware (>= 6.0)
+Architecture: iphoneos-arm
+Version: 1.0
+Installed-Size: 768
+Icon: file:///Library/Application%20Support/6Scale/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.6scale/depiction.html
+Filename: debs/com.andrewcolumbus.6scale_1.0_iphoneos-arm.deb
+Size: 379070
+MD5sum: 8411f454c0d0b1dcdcac5a1959d567fa
+SHA1: 7c926eb2dd4638fc656b3515b43a4c37276a496c
+SHA256: 7b8c5ead3cfff885ff7d60560e65a60a2e00c422211835f01404a7c9380233b5
+
 Package: com.andrewcolumbus.6switch
 Name: 6Switch
 Description: An app switcher with previews, toggles and media controls.

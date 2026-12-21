@@ -1,0 +1,4 @@
+#!/bin/bash
+# Cydia's Remove button purges, which also forgets the keys and the login. An update keeps them.
+[ "$1" = purge ] && rm -rf /var/db/6scale /var/log/6scale.log /var/run/6scale.sock
+exit 0

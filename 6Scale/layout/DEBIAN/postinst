@@ -1,0 +1,13 @@
+#!/bin/bash
+# Starts the daemon now, so that a restart of the device isn't needed.
+job=/Library/LaunchDaemons/com.andrewcolumbus.6scale.plist
+if [ "$1" = configure ]; then
+	launchctl unload "$job" 2>/dev/null
+	launchctl load "$job"
+	# The status bar part loads when SpringBoard starts, so have Cydia finish with a restart.
+	if [ -n "$CYDIA" ]; then
+		set -- $CYDIA
+		eval "echo finish:restart >&$1"
+	fi
+fi
+exit 0
