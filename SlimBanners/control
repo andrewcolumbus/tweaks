@@ -1,9 +1,9 @@
 Package: com.andrewcolumbus.slimbanners
 Name: SlimBanners
-Version: 1.0
+Version: 1.1
 Architecture: iphoneos-arm
 Description: Shrinks notification banners to one line that covers only the status bar.
 Maintainer: Andrew Columbus
 Author: Andrew Columbus
 Section: Tweaks
-Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Depends: mobilesubstrate, preferenceloader, firmware (>= 6.0), firmware (<< 7.0)

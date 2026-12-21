@@ -2,6 +2,8 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "Layout.h"
+#import "Settings.h"
+#import "TestBanner.h"
 
 @interface SBBulletinBannerView : UIView
 - (UIView *)contentView;
@@ -13,12 +15,19 @@ static id GetIvar(id object, const char *name) {
 	return ivar ? object_getIvar(object, ivar) : nil;
 }
 
+// Read again for each new banner, so changes need no respring.
+static SlimSettings settings;
+
+static NSDictionary *SavedSettings(void) {
+	return [NSDictionary dictionaryWithContentsOfFile:SLIM_SETTINGS_PATH];
+}
+
 %hook SBBannerController
 
 // Stock banners are 40 points high. Everything else about them follows from this frame.
 - (CGRect)_normalBannerFrameForOrientation:(int)orientation {
 	CGRect frame = %orig;
-	frame.size.height = SLIM_HEIGHT;
+	if (settings.enabled) frame.size.height = SLIM_HEIGHT;
 	return frame;
 }
 
@@ -26,29 +35,39 @@ static id GetIvar(id object, const char *name) {
 
 %hook SBBulletinBannerView
 
+// SpringBoard makes the view before it asks for the frame or draws anything.
+- (id)initWithItem:(id)item {
+	settings = SlimSettingsFrom(SavedSettings());
+	return %orig;
+}
+
 // Picture previews are drawn 38 points high and would be squashed, so leave them out.
 - (UIImage *)_backgroundImageWithAttachmentImage:(UIImage *)image {
-	return %orig(nil);
+	return %orig(settings.enabled ? nil : image);
 }
 
 - (void)_createSubviewsWithBackgroundImage:(UIImage *)image {
 	%orig;
+	if (!settings.enabled) return;
 
 	UILabel *title = GetIvar(self, "_titleLabel");
 	UILabel *message = GetIvar(self, "_messageLabel");
-	title.font = [UIFont boldSystemFontOfSize:12];
-	message.font = [UIFont systemFontOfSize:12];
+	title.font = [UIFont boldSystemFontOfSize:settings.textSize];
+	message.font = [UIFont systemFontOfSize:settings.textSize];
 
 	// A one-line label stops at the first line break, which would hide the rest.
 	NSArray *lines = [message.text componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]];
 	if (lines.count > 1) message.text = [lines componentsJoinedByString:@" "];
 
-	((UIView *)GetIvar(self, "_iconView")).contentMode = UIViewContentModeScaleAspectFit;
+	UIView *icon = GetIvar(self, "_iconView");
+	icon.contentMode = UIViewContentModeScaleAspectFit;
+	icon.hidden = !settings.icon;
 	((UIView *)GetIvar(self, "_accessoryImageView")).contentMode = UIViewContentModeScaleAspectFit;
 }
 
 - (void)layoutSubviews {
 	%orig;
+	if (!settings.enabled) return;
 
 	// Stock content starts 2 points down with rounded corners. Fill the whole bar instead.
 	UIView *content = [self contentView];
@@ -61,7 +80,7 @@ static id GetIvar(id object, const char *name) {
 	UILabel *title = GetIvar(self, "_titleLabel");
 	UILabel *message = GetIvar(self, "_messageLabel");
 	UIImageView *accessory = GetIvar(self, "_accessoryImageView");
-	SlimLayout layout = SlimLayoutMake(content.bounds.size, [title.text sizeWithFont:title.font].width,
+	SlimLayout layout = SlimLayoutMake(content.bounds.size, settings.icon, [title.text sizeWithFont:title.font].width,
 	                                   [message.text sizeWithFont:message.font].width, accessory.image.size);
 
 	((UIView *)GetIvar(self, "_backgroundImageView")).frame = content.bounds;
@@ -72,3 +91,22 @@ static id GetIvar(id object, const char *name) {
 }
 
 %end
+
+static void SendTest(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef info) {
+	int64_t delay = CFEqual(name, CFSTR(SLIM_TEST_LATER)) ? SLIM_TEST_DELAY : 0;
+	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+		SlimShowTestBanner(SavedSettings());
+	});
+}
+
+%ctor {
+	@autoreleasepool {
+		settings = SlimSettingsFrom(SavedSettings());
+		%init;
+		CFNotificationCenterRef center = CFNotificationCenterGetDarwinNotifyCenter();
+		for (NSString *name in @[ @SLIM_TEST_NOW, @SLIM_TEST_LATER ]) {
+			CFNotificationCenterAddObserver(center, NULL, SendTest, (__bridge CFStringRef)name, NULL,
+			                                CFNotificationSuspensionBehaviorDeliverImmediately);
+		}
+	}
+}

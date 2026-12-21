@@ -1,14 +1,19 @@
 {
   "how_to": [
     "Install it, then let SpringBoard restart.",
-    "There is nothing to set up. The next banner fits in the status bar."
+    "The next banner fits in the status bar.",
+    "To try it, open Settings, then SlimBanners, and tap Send Now."
   ],
   "features": [
     "Banners cover only the status bar, so the app underneath stays in view.",
     "The icon, title and message share one line. Long messages are cut short.",
-    "Picture previews are left out, because they don't fit."
+    "Picture previews are left out, because they don't fit.",
+    "Choose the text size, hide the app icon, or switch back to stock banners. No respring needed.",
+    "Send yourself a test notification with your own text, right away or after 5 seconds."
   ],
+  "settings": "Settings › SlimBanners",
   "changes": [
+    {"version": "1.1", "date": "2026-12-21", "notes": ["New settings pane: on or off, app icon and text size.", "New test notification, with your own title and message."]},
     {"version": "1.0", "date": "2026-12-21", "notes": ["First release."]}
   ]
 }

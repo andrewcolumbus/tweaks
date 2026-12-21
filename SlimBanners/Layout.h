@@ -11,11 +11,17 @@ typedef struct {
 } SlimLayout;
 
 // titleWidth and messageWidth are the full widths of the text. Pass 0 for anything missing.
-static inline SlimLayout SlimLayoutMake(CGSize banner, CGFloat titleWidth, CGFloat messageWidth, CGSize accessory) {
+static inline SlimLayout SlimLayoutMake(CGSize banner, bool icon, CGFloat titleWidth, CGFloat messageWidth,
+                                        CGSize accessory) {
 	const CGFloat pad = 5;
 	SlimLayout l;
 
-	l.icon = CGRectMake(pad, floor((banner.height - SLIM_ICON) / 2), SLIM_ICON, SLIM_ICON);
+	CGFloat left = pad;
+	l.icon = CGRectZero;
+	if (icon) {
+		l.icon = CGRectMake(pad, floor((banner.height - SLIM_ICON) / 2), SLIM_ICON, SLIM_ICON);
+		left = CGRectGetMaxX(l.icon) + pad;
+	}
 
 	CGFloat right = banner.width - pad;
 	l.accessory = CGRectZero;
@@ -26,7 +32,6 @@ static inline SlimLayout SlimLayoutMake(CGSize banner, CGFloat titleWidth, CGFlo
 		right -= w + pad;
 	}
 
-	CGFloat left = CGRectGetMaxX(l.icon) + pad;
 	CGFloat space = fmax(0, right - left);
 	CGFloat title = fmin(ceil(titleWidth), space);
 	if (messageWidth > 0) {

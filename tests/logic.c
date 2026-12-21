@@ -6,8 +6,8 @@
 static int failures;
 #define CHECK(x) do { if (!(x)) { printf("line %d: %s\n", __LINE__, #x); failures++; } } while (0)
 
-static void checkFits(CGSize banner, CGFloat title, CGFloat message, CGSize accessory) {
-	SlimLayout l = SlimLayoutMake(banner, title, message, accessory);
+static void checkFits(CGSize banner, bool icon, CGFloat title, CGFloat message, CGSize accessory) {
+	SlimLayout l = SlimLayoutMake(banner, icon, title, message, accessory);
 	CGRect all = CGRectMake(0, 0, banner.width, banner.height);
 	CHECK(CGRectContainsRect(all, l.icon));
 	CHECK(CGRectContainsRect(all, l.title));
@@ -26,16 +26,19 @@ int main(void) {
 	for (int w = 0; w < 3; w++)
 		for (int t = 0; t < 5; t++)
 			for (int m = 0; m < 5; m++) {
-				checkFits(CGSizeMake(widths[w], SLIM_HEIGHT), texts[t], texts[m], none);
-				checkFits(CGSizeMake(widths[w], SLIM_HEIGHT), texts[t], texts[m], star);
+				for (int icon = 0; icon < 2; icon++) {
+					checkFits(CGSizeMake(widths[w], SLIM_HEIGHT), icon, texts[t], texts[m], none);
+					checkFits(CGSizeMake(widths[w], SLIM_HEIGHT), icon, texts[t], texts[m], star);
+				}
 			}
 
 	CGSize phone = CGSizeMake(320, SLIM_HEIGHT);
-	CHECK(SlimLayoutMake(phone, 60, 500, none).title.size.width == 60);     // short titles aren't cut
-	CHECK(SlimLayoutMake(phone, 900, 500, none).message.size.width > 140);  // long ones leave room
-	CHECK(SlimLayoutMake(phone, 900, 0, none).title.size.width == 291);     // no message: whole line
-	CHECK(SlimLayoutMake(phone, 200, 30, none).title.size.width == 200);    // short message: title grows
-	CHECK(SlimLayoutMake(phone, 0, 100, none).message.origin.x == 24);      // no title: no gap
+	CHECK(SlimLayoutMake(phone, true, 60, 500, none).title.size.width == 60);     // short titles aren't cut
+	CHECK(SlimLayoutMake(phone, true, 900, 500, none).message.size.width > 140);  // long ones leave room
+	CHECK(SlimLayoutMake(phone, true, 900, 0, none).title.size.width == 291);     // no message: whole line
+	CHECK(SlimLayoutMake(phone, true, 200, 30, none).title.size.width == 200);    // short message: title grows
+	CHECK(SlimLayoutMake(phone, true, 0, 100, none).message.origin.x == 24); // no title: no gap
+	CHECK(SlimLayoutMake(phone, false, 60, 500, none).title.origin.x == 5);  // no icon: no gap
 
 	CHECK(SwipeStartsAtEdge(0) && SwipeStartsAtEdge(24) && !SwipeStartsAtEdge(25));
 	CHECK(SwipeIsBackwards(CGPointMake(10, 3)) && SwipeIsBackwards(CGPointMake(10, -9)));
