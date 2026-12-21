@@ -1,7 +1,9 @@
 // Runs the real Tweak.x on this Mac. The classes below stand in for SpringBoard and behave as they do
-// in iOS 6.1. Built and run by test_liveclock.py, once as it is and once with "themed".
+// in iOS 6.1. Built and run by test_liveclock.py three times: as it is, with "glossy" and with "themed".
 #import <UIKit/UIKit.h>
+#import <notify.h>
 #import <objc/message.h>
+#import "Settings.h"
 #import "liveclock_icon.h"
 
 static int failures = 0;
@@ -29,9 +31,16 @@ static int loads;
 }
 @end
 
+@interface SBApplication : NSObject
+@end
+@implementation SBApplication
+- (NSString *)path { return NSTemporaryDirectory(); } // the test puts Apple's file here
+@end
+
 @interface SBApplicationIcon : SBIcon
 @end
 @implementation SBApplicationIcon
+- (SBApplication *)application { return [SBApplication new]; }
 - (UIImage *)generateIconImage:(int)format { loads++; return format == 2 ? stock : small; }
 - (BOOL)canGenerateImageInBackgroundForFormat:(int)format { return YES; }
 @end
@@ -64,6 +73,23 @@ static int loads;
 - (void)_restartTimeItemTimer {}
 @end
 
+// What iOS does to App Store icons: rounded corners, and gloss unless the app says no.
+@interface UIImage (Gloss)
+@end
+@implementation UIImage (Gloss)
+- (UIImage *)_applicationIconImageForFormat:(int)format precomposed:(BOOL)precomposed {
+	CGRect all = CGRectMake(0, 0, 59, 60);
+	UIGraphicsBeginImageContextWithOptions(all.size, NO, 2);
+	[[UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, 57, 57) cornerRadius:10] addClip];
+	[self drawInRect:CGRectMake(1, 1, 57, 57)];
+	[[UIColor colorWithWhite:1 alpha:0.4] setFill];
+	if (!precomposed) UIRectFillUsingBlendMode(CGRectMake(0, 0, 59, 30), kCGBlendModeNormal);
+	UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
+	UIGraphicsEndImageContext();
+	return image;
+}
+@end
+
 // A window without a scene, which only a real app can have. Views still notice joining and leaving it.
 @interface BareWindow : UIWindow
 @end
@@ -93,13 +119,37 @@ static void SetTime(int hour, int minute) {
 	[NSTimeZone setDefaultTimeZone:[NSTimeZone timeZoneForSecondsFromGMT:offset * 60]];
 }
 
+static uint64_t Status(void) {
+	int token;
+	uint64_t status = 99;
+	notify_register_check(LC_STATUS, &token);
+	notify_get_state(token, &status);
+	notify_cancel(token);
+	return status;
+}
+
+static void Change(NSDictionary *settings) {
+	[settings writeToFile:LC_SETTINGS_PATH atomically:YES];
+	notify_post(LC_SETTINGS_CHANGED);
+	Wait(0.3);
+}
+
 int main(int argc, char **argv) {
 	@autoreleasepool {
-		BOOL themed = argc > 1;
+		BOOL themed = argc > 1 && !strcmp(argv[1], "themed"), glossy = argc > 1 && !strcmp(argv[1], "glossy");
 		const LCIcon *icon = LCIconForSize(118, 120);
-		CGContextRef context = DrawStandIn(icon, !themed);
+		CGContextRef context = DrawStandIn(icon, true);
 		CGImageRef picture = CGBitmapContextCreateImage(context);
 		stock = [UIImage imageWithCGImage:picture scale:2 orientation:UIImageOrientationUp];
+		[UIImagePNGRepresentation(stock) writeToFile:[NSTemporaryDirectory() stringByAppendingPathComponent:@(icon->file)] atomically:YES];
+		if (glossy) stock = [stock _applicationIconImageForFormat:2 precomposed:NO];
+		if (themed) {
+			CGContextSetRGBFillColor(context, 0.2, 0.4, 0.8, 1);
+			CGContextFillEllipseInRect(context, CGRectMake(5, 5, 50, 50));
+			picture = CGBitmapContextCreateImage(context);
+			stock = [UIImage imageWithCGImage:picture scale:2 orientation:UIImageOrientationUp];
+		}
+		CHECK(Status() == LCStatusWaiting);
 		small = Small();
 
 		// Don't let a minute pass in the middle of the test.
@@ -127,11 +177,13 @@ int main(int argc, char **argv) {
 			SetTime(3, 8);
 			[statusBar _restartTimeItemTimer];
 			CHECK(loads == before);
+			CHECK(Status() == LCStatusUnknownIcon);
 			return failures != 0;
 		}
 
 		// The right time, in an image of the same size.
 		UIImage *first = view.iconImageView.image;
+		CHECK(Status() == LCStatusWorking);
 		CHECK(first != stock && CGSizeEqualToSize(first.size, stock.size) && first.scale == 2);
 		CGContextRef expected = DrawStandIn(icon, false), actual = DrawStandIn(icon, false);
 		LCDrawHands(icon, expected, (3 * 60 + 7) * 60);
@@ -186,6 +238,27 @@ int main(int argc, char **argv) {
 		CHECK(old == nil);
 		view.icon = clock;
 		CHECK(view.iconImageView.subviews.count == 1);
+
+		// Smooth motion takes eight steps a second. Ticking takes one.
+		hand = view.iconImageView.subviews.lastObject;
+		Wait(1.2);
+		double next = [[hand valueForKey:@"_timer"] fireDate].timeIntervalSinceReferenceDate;
+		CHECK(fabs(next - round(next) - 0.01) < 0.02);
+		Change(@{@"smooth": @YES});
+		Wait(1.1);
+		CHECK([[hand valueForKey:@"_timer"] fireDate].timeIntervalSinceNow < 0.14);
+
+		// Settings apply at once, and the time stays right with the second hand off.
+		Change(@{@"secondHand": @NO});
+		CHECK(view.iconImageView.subviews.count == 0 && view.iconImageView.image != stock);
+		Change(@{@"enabled": @NO});
+		CHECK(view.iconImageView.subviews.count == 0 && view.iconImageView.image == stock);
+		int before = loads;
+		SetTime(7, 45);
+		[statusBar _restartTimeItemTimer];
+		CHECK(loads == before);
+		Change(@{});
+		CHECK(view.iconImageView.subviews.count == 1 && view.iconImageView.image != stock);
 	}
 	return failures != 0;
 }

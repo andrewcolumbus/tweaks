@@ -11,6 +11,7 @@ typedef struct {
 
 // One of Apple's icons, and where its hands are.
 typedef struct {
+	const char *file;  // in the Clock app
 	int width, height; // pixels
 	CGFloat scale;
 	CGPoint center;    // points from the top left
@@ -26,8 +27,12 @@ const LCIcon *LCIconForSize(size_t width, size_t height);
 // nothing if there are no hands at 10:15, which means a theme has replaced the icon.
 bool LCEraseHands(const LCIcon *icon, uint8_t *pixels, size_t bytesPerRow);
 
+// Whether two bitmaps of this size show the same picture, give or take rounding.
+bool LCIsSamePicture(const LCIcon *icon, const uint8_t *a, const uint8_t *b);
+
 // These draw in points with the origin at the top left, as UIKit does. Time is in seconds since midnight.
 void LCDrawHands(const LCIcon *icon, CGContextRef context, double time);
+// The second hand can stand between two seconds, so round the time down to make it tick.
 void LCDrawSecondHand(const LCIcon *icon, CGContextRef context, double time);
 
 // now is a CFAbsoluteTime.

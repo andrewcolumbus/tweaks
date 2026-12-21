@@ -11,3 +11,6 @@ LiveClock_CFLAGS = -fobjc-arc
 LiveClock_FRAMEWORKS = UIKit CoreGraphics
 
 include $(THEOS_MAKE_PATH)/tweak.mk
+
+SUBPROJECTS += prefs
+include $(THEOS_MAKE_PATH)/aggregate.mk
