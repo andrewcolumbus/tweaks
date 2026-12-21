@@ -1,0 +1,7 @@
+#!/bin/sh
+# iOS only looks for widgets when SpringBoard starts, so have Cydia finish with a restart.
+if [ -n "$CYDIA" ]; then
+	set -- $CYDIA
+	eval "echo finish:restart >&$1"
+fi
+exit 0

@@ -67,6 +67,18 @@ BOOL DNDisplayedState(BOOL actual, BOOL wanted, NSTimeInterval sinceTap) {
 	return sinceTap >= 0 && sinceTap < 2 ? wanted : actual;
 }
 
+BOOL DNTurnOnOnce(id section, NSString *path) {
+	if (!section) return NO;
+	NSMutableDictionary *saved = [NSMutableDictionary dictionaryWithContentsOfFile:path];
+	if (!saved) saved = [NSMutableDictionary dictionary];
+	if (saved[@"turnedOn"]) return NO;
+	saved[@"turnedOn"] = @YES;
+	// Remember it first. Without that, every restart would undo the user's choice.
+	if (![saved writeToFile:path atomically:YES]) return NO;
+	[section setValue:@YES forKey:@"enabled"];
+	return YES;
+}
+
 BOOL DNTileNeedsConfirmation(NSString *tileID) {
 	return [@[ @"respring", @"reboot", @"poweroff" ] containsObject:tileID];
 }

@@ -67,6 +67,7 @@ int main(void) {
 		Tap(Find(view, @"Reboot"));
 		CHECK([actions isEqual:@[ @"reboot" ]]);
 
+		[@{ @"turnedOn" : @YES } writeToFile:DN_PREFERENCES_PATH atomically:YES];
 		// Hide Wi-Fi by dragging it, and turn the slider off, on the settings page.
 		id settings = [NSClassFromString(@"DeezNotificationsPrefsController") new];
 		UITableView *table = (UITableView *)[settings view];
@@ -91,6 +92,9 @@ int main(void) {
 		CHECK(Find(view, @"Wi-Fi") == nil && Find(view, @"Bluetooth") != nil);
 		CHECK(Find(view, @"Brightness") == nil);
 		CHECK([widget viewHeight] < before);
+
+		// Saving the page must not forget that the widget was switched on.
+		CHECK([NSDictionary dictionaryWithContentsOfFile:DN_PREFERENCES_PATH][@"turnedOn"] != nil);
 
 		// A page reopened later shows what was saved.
 		id again = [NSClassFromString(@"DeezNotificationsPrefsController") new];

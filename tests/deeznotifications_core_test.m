@@ -5,7 +5,14 @@ static int failures = 0;
 #define CHECK(condition) \
 	do { if (!(condition)) { failures++; fprintf(stderr, "line %d: %s\n", __LINE__, #condition); } } while (0)
 
-int main(void) {
+// Stands in for BBSectionInfo, which iOS creates switched off for a new widget.
+@interface FakeSection : NSObject
+@property (nonatomic) BOOL enabled;
+@end
+@implementation FakeSection
+@end
+
+int main(int argc, char **argv) {
 	@autoreleasepool {
 		NSArray *all = DNAllTileIDs();
 		NSSet *every = [NSSet setWithArray:all];
@@ -47,9 +54,20 @@ int main(void) {
 		CHECK(DNDisplayedState(YES, NO, 60) == YES);
 		CHECK(DNDisplayedState(YES, NO, -5) == YES); // the clock was set back
 
+		// Bug in 1.0: iOS left the widget off, so Notification Center stayed empty.
+		NSString *path = [@(argv[1]) stringByAppendingPathComponent:@"preferences.plist"];
+		[@{ @"hidden" : @[ @"wifi" ] } writeToFile:path atomically:YES];
+		FakeSection *section = [FakeSection new];
+		CHECK(!DNTurnOnOnce(nil, path));
+		CHECK(DNTurnOnOnce(section, path) && section.enabled);
+		CHECK([[NSDictionary dictionaryWithContentsOfFile:path][@"hidden"] isEqual:@[ @"wifi" ]]);
+		section.enabled = NO; // the user turns it off, and SpringBoard restarts
+		CHECK(!DNTurnOnOnce(section, path) && !section.enabled);
+		CHECK(!DNTurnOnOnce(section, @"/nowhere/preferences.plist") && !section.enabled);
+
 		for (NSString *tileID in @[ @"respring", @"reboot", @"poweroff" ]) CHECK(DNTileNeedsConfirmation(tileID));
 		CHECK(!DNTileNeedsConfirmation(@"wifi"));
 		CHECK(DNSettingsURL(@"wifi") != nil && DNSettingsURL(@"reboot") == nil);
 	}
-	return failures ? 1 : 0;
+	return failures ? 1 : 0; // argv[1] is a temporary folder
 }

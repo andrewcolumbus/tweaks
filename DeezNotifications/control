@@ -1,9 +1,9 @@
 Package: com.andrewcolumbus.deeznotifications
 Name: DeezNotifications
-Version: 1.0
+Version: 1.0.1
 Architecture: iphoneos-arm
-Description: Switches and a brightness slider in Notification Center. Turn it on in Settings > Notifications.
+Description: Switches and a brightness slider in Notification Center.
 Maintainer: Andrew Columbus
 Author: Andrew Columbus
 Section: Tweaks
-Depends: firmware (>= 6.0), firmware (<< 7.0), preferenceloader
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0), preferenceloader

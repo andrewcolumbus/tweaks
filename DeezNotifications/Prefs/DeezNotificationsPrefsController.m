@@ -32,11 +32,12 @@ enum { kShown, kHidden, kSlider, kSectionCount };
 }
 
 - (void)save {
-	NSDictionary *preferences = @{
-		@"order" : [_shown arrayByAddingObjectsFromArray:_hidden],
-		@"hidden" : _hidden,
-		@"brightness" : @(_slider),
-	};
+	// Keep keys that this page doesn't show.
+	NSMutableDictionary *preferences = [NSMutableDictionary dictionaryWithContentsOfFile:DN_PREFERENCES_PATH];
+	if (!preferences) preferences = [NSMutableDictionary dictionary];
+	preferences[@"order"] = [_shown arrayByAddingObjectsFromArray:_hidden];
+	preferences[@"hidden"] = _hidden;
+	preferences[@"brightness"] = @(_slider);
 	if (![preferences writeToFile:DN_PREFERENCES_PATH atomically:YES]) {
 		NSLog(@"[DeezNotifications] could not save %@", DN_PREFERENCES_PATH);
 	}

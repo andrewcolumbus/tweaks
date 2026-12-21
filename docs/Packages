@@ -36,6 +36,24 @@ SHA256: 37d92013dac0a4741a41910840a8e3f8cfc0da3c2cbf45abb5d25aefbd8ff4bc
 
 Package: com.andrewcolumbus.deeznotifications
 Name: DeezNotifications
+Description: Switches and a brightness slider in Notification Center.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0), preferenceloader
+Architecture: iphoneos-arm
+Version: 1.0.1
+Installed-Size: 180
+Icon: file:///Library/Application%20Support/DeezNotifications/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.deeznotifications/depiction.html
+Filename: debs/com.andrewcolumbus.deeznotifications_1.0.1_iphoneos-arm.deb
+Size: 55502
+MD5sum: ae93cd9515d9d6b952856d5b3ab1c917
+SHA1: 9bf0f78a4ecc71e9905a062be69ea06d0129802a
+SHA256: a8a3d9ad599d86ca63a0378534390fcad46d038222de8b1a75a16a11ff766e7b
+
+Package: com.andrewcolumbus.deeznotifications
+Name: DeezNotifications
 Description: Switches and a brightness slider in Notification Center. Turn it on in Settings > Notifications.
 Maintainer: Andrew Columbus
 Author: Andrew Columbus

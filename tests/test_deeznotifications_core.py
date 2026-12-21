@@ -19,7 +19,7 @@ class DeezNotificationsCoreTest(unittest.TestCase):
                  "-framework", "Foundation", "-framework", "CoreGraphics", "-o", binary],
                 check=True,
             )
-            result = subprocess.run([binary], capture_output=True, text=True)
+            result = subprocess.run([binary, tmp], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
 
