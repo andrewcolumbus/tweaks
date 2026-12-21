@@ -6,6 +6,8 @@
 - (NSString *)bundleIdentifier;
 - (NSString *)displayName;
 - (BOOL)isRunning;
+- (int)statusBarOrientation;
+- (BOOL)isSnapshotPresentForLaunchingInterfaceOrientation:(int)orientation;
 - (id)defaultImage:(BOOL *)isDefault preferredScale:(float)scale originalOrientation:(int *)original currentOrientation:(int *)current canUseIOSurface:(BOOL)surface;
 @end
 
@@ -30,6 +32,21 @@
 @interface SBUIController : NSObject
 + (instancetype)sharedInstance;
 - (void)activateApplicationFromSwitcher:(SBApplication *)application;
+- (BOOL)isSwitcherShowing;
+@end
+
+@interface SpringBoard : UIApplication
+- (SBApplication *)_accessibilityFrontMostApplication;
+@end
+
+@interface SBAwayController : NSObject
++ (instancetype)sharedAwayController;
+- (BOOL)isLocked;
+@end
+
+@interface SBBulletinListController : NSObject // Notification Center
++ (instancetype)sharedInstance;
+- (BOOL)listViewIsActive;
 @end
 
 @interface SBAppSwitcherBarView : UIView
@@ -46,6 +63,7 @@
 - (SBApplication *)nowPlayingApplication;
 - (NSString *)nowPlayingTitle;
 - (NSString *)nowPlayingArtist;
+- (NSDictionary *)_nowPlayingInfo;
 - (BOOL)isPlaying;
 - (BOOL)togglePlayPause;
 - (BOOL)changeTrack:(int)direction;

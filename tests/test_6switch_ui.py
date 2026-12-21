@@ -22,11 +22,11 @@ class SixSwitchUITest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / "ui"
             # SXSystem.m is left out: the test supplies a fake SpringBoard in its place.
-            sources = [TWEAK / name for name in ("SXTray.m", "SXCard.m", "SXStrip.m", "SXLayout.c")]
+            sources = [TWEAK / name for name in ("SXTray.m", "SXCard.m", "SXPages.m", "SXMaterials.m", "SXShots.m", "SXLayout.c")]
             subprocess.run(
                 ["xcrun", "--sdk", "macosx", "clang", "-target", f"{os.uname().machine}-apple-ios15.0-macabi",
                  "-isystem", UIKIT / "usr/include", "-iframework", UIKIT / "System/Library/Frameworks",
-                 "-fobjc-arc", "-w", "-I", TWEAK, *sources, ROOT / "tests/6switch_ui_test.m",
+                 "-fobjc-arc", "-w", f'-DSX_SHOTS_FOLDER=@"{tmp}/shots"', "-I", TWEAK, *sources, ROOT / "tests/6switch_ui_test.m",
                  "-framework", "UIKit", "-framework", "Foundation", "-framework", "CoreGraphics",
                  "-framework", "QuartzCore", "-o", binary],
                 check=True,

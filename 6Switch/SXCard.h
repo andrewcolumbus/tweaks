@@ -16,4 +16,5 @@
 @property (nonatomic) BOOL previewLoaded;
 - (id)initWithIdentifier:(NSString *)identifier;
 - (void)loadPreview;
+- (void)putBack; // after a swipe that didn't quit the app
 @end

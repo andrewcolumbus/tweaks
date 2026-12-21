@@ -1,46 +1,81 @@
 #import "SXTray.h"
+#import <QuartzCore/QuartzCore.h>
 #import "SXCard.h"
 #import "SXLayout.h"
-#import "SXStrip.h"
-#import "SXStyle.h"
+#import "SXMaterials.h"
+#import "SXPages.h"
 #import "SXSystem.h"
 
-@interface SXTray () <SXCardDelegate, UIAlertViewDelegate>
+enum { AlertQuitAll = 1, AlertQuitPlaying };
+
+// Lets a swipe that starts on a switch change page, but never one that starts on a slider.
+@interface SXScroller : UIScrollView
+@end
+
+@implementation SXScroller
+- (BOOL)touchesShouldCancelInContentView:(UIView *)view {
+	return ![view isKindOfClass:[UISlider class]];
+}
+@end
+
+@interface SXTray () <SXCardDelegate, UIAlertViewDelegate, UIScrollViewDelegate>
 @end
 
 @implementation SXTray {
-	UIView *_edge;
-	UIScrollView *_row;
+	SXScroller *_scroller; // toggles, then music, then the cards
+	NSArray *_pages;
 	UILabel *_empty;
-	SXStrip *_strip;
+	CAGradientLayer *_shade;
+	CAShapeLayer *_threadShadow;
+	CAShapeLayer *_thread;
 	NSMutableArray *_cards;
 	NSArray *_appsToQuit; // what "Quit All" covers, even if the switcher closes behind the alert
+	SXCard *_cardToQuit;
+	CGFloat _dragStart;
 }
 
 - (id)initWithFrame:(CGRect)frame {
 	if ((self = [super initWithFrame:frame])) {
-		self.backgroundColor = SXTrayColor;
+		self.backgroundColor = SXLeather();
 		_cards = [NSMutableArray array];
 
-		_edge = [[UIView alloc] init];
-		_edge.backgroundColor = SXAccentColor;
-		[self addSubview:_edge];
+		// The tray sits below the app, so its top edge is in shadow and its middle is lit.
+		_shade = [CAGradientLayer layer];
+		_shade.colors = @[(id)[UIColor colorWithWhite:0 alpha:0.75].CGColor, (id)[UIColor colorWithWhite:1 alpha:0.07].CGColor,
+		                  (id)[UIColor colorWithWhite:0 alpha:0].CGColor, (id)[UIColor colorWithWhite:0 alpha:0.5].CGColor];
+		_shade.locations = @[@0, @0.07, @0.55, @1];
+		[self.layer addSublayer:_shade];
+		_threadShadow = [self addStitches:[UIColor colorWithWhite:0 alpha:0.6]];
+		_thread = [self addStitches:[UIColor colorWithRed:0.85 green:0.68 blue:0.42 alpha:0.9]];
 
-		_empty = SXLabel([UIFont boldSystemFontOfSize:14], SXDimTextColor);
+		_scroller = [[SXScroller alloc] init];
+		_scroller.showsHorizontalScrollIndicator = NO;
+		_scroller.delaysContentTouches = NO;
+		_scroller.scrollsToTop = NO;
+		_scroller.decelerationRate = UIScrollViewDecelerationRateFast;
+		_scroller.delegate = self;
+		[self addSubview:_scroller];
+
+		_pages = @[[[SXTogglesPage alloc] init], [[SXMusicPage alloc] init]];
+		for (SXPage *page in _pages) [_scroller addSubview:page];
+
+		_empty = SXEngravedLabel(15, NO);
 		_empty.text = @"No recent apps";
 		_empty.textAlignment = NSTextAlignmentCenter;
-		[self addSubview:_empty];
-
-		_row = [[UIScrollView alloc] init];
-		_row.showsHorizontalScrollIndicator = NO;
-		_row.alwaysBounceHorizontal = YES;
-		_row.scrollsToTop = NO;
-		[self addSubview:_row];
-
-		_strip = [[SXStrip alloc] init];
-		[self addSubview:_strip];
+		[_scroller addSubview:_empty];
 	}
 	return self;
+}
+
+- (CAShapeLayer *)addStitches:(UIColor *)color {
+	CAShapeLayer *stitches = [CAShapeLayer layer];
+	stitches.strokeColor = color.CGColor;
+	stitches.fillColor = nil;
+	stitches.lineWidth = 1.5;
+	stitches.lineCap = kCALineCapRound;
+	stitches.lineDashPattern = @[@5, @4.5];
+	[self.layer addSublayer:stitches];
+	return stitches;
 }
 
 - (SXMetrics)metrics {
@@ -52,20 +87,53 @@
 - (void)layoutSubviews {
 	[super layoutSubviews];
 	CGFloat width = self.bounds.size.width, height = self.bounds.size.height;
-	_edge.frame = CGRectMake(0, 0, width, 1);
-	_row.frame = CGRectMake(0, 0, width, height - SX_STRIP_HEIGHT);
-	_empty.frame = _row.frame;
-	_strip.frame = CGRectMake(0, height - SX_STRIP_HEIGHT, width, SX_STRIP_HEIGHT);
+
+	[CATransaction begin];
+	[CATransaction setDisableActions:YES];
+	_shade.frame = self.bounds;
+	UIBezierPath *seam = [UIBezierPath bezierPath];
+	for (int i = 0; i < 2; i++) {
+		CGFloat y = i ? height - 5 : 6;
+		[seam moveToPoint:CGPointMake(3, y)];
+		[seam addLineToPoint:CGPointMake(width, y)];
+	}
+	_thread.path = seam.CGPath;
+	[seam applyTransform:CGAffineTransformMakeTranslation(0, 1)];
+	_threadShadow.path = seam.CGPath;
+	[CATransaction commit];
+
+	if (_scroller.bounds.size.width != width) { // it turned, so stay on the same page
+		CGFloat old = _scroller.bounds.size.width;
+		CGFloat page = old > 0 ? MIN(roundf(_scroller.contentOffset.x / old), SX_APPS_PAGE) : SX_APPS_PAGE;
+		_scroller.frame = self.bounds;
+		_scroller.contentSize = CGSizeMake(width * (SX_APPS_PAGE + 1), height);
+		_scroller.contentOffset = CGPointMake(page * width, 0);
+	}
+	_scroller.frame = self.bounds;
+	[_pages enumerateObjectsUsingBlock:^(SXPage *page, NSUInteger index, BOOL *stop) {
+		page.frame = CGRectMake(index * width, 4, width, height - 8);
+	}];
+	_empty.frame = CGRectMake(SX_APPS_PAGE * width, 0, width, height);
 	[self layoutCards];
 }
 
 - (void)layoutCards {
 	SXMetrics metrics = [self metrics];
+	CGFloat width = self.bounds.size.width, start = SX_APPS_PAGE * width;
 	[_cards enumerateObjectsUsingBlock:^(SXCard *card, NSUInteger index, BOOL *stop) {
-		card.frame = CGRectMake(SXCardX((int)index, metrics), SX_PADDING, metrics.cardWidth, metrics.cardHeight + SX_TITLE_HEIGHT);
+		card.frame = CGRectMake(start + SXCardX((int)index, metrics), SX_PADDING, metrics.cardWidth, metrics.cardHeight + SX_TITLE_HEIGHT);
 	}];
-	_row.contentSize = CGSizeMake(SXContentWidth((int)_cards.count, metrics), _row.bounds.size.height);
+	_scroller.contentSize = CGSizeMake(start + MAX(width, SXContentWidth((int)_cards.count, metrics)), self.bounds.size.height);
 	_empty.hidden = _cards.count > 0;
+}
+
+- (void)scrollViewWillBeginDragging:(UIScrollView *)scroller {
+	_dragStart = scroller.contentOffset.x;
+}
+
+- (void)scrollViewWillEndDragging:(UIScrollView *)scroller withVelocity:(CGPoint)velocity targetContentOffset:(inout CGPoint *)target {
+	CGFloat width = scroller.bounds.size.width;
+	target->x = SXSnapOffset(_dragStart, target->x, velocity.x, width, [self metrics].cardWidth + SX_CARD_GAP, scroller.contentSize.width - width);
 }
 
 - (void)showApps:(NSArray *)identifiers {
@@ -74,14 +142,14 @@
 		if (!SXAppName(identifier)) continue; // a download or something else that isn't an app
 		SXCard *card = [[SXCard alloc] initWithIdentifier:identifier];
 		card.delegate = self;
-		[_row.panGestureRecognizer requireGestureRecognizerToFail:card.pan];
-		[_row addSubview:card];
+		[_scroller.panGestureRecognizer requireGestureRecognizerToFail:card.pan];
+		[_scroller addSubview:card];
 		[_cards addObject:card];
 	}
-	_row.contentOffset = CGPointZero;
 	[self setNeedsLayout];
 	[self layoutIfNeeded];
-	[_strip refresh];
+	_scroller.contentOffset = CGPointMake(SX_APPS_PAGE * self.bounds.size.width, 0);
+	[_pages makeObjectsPerformSelector:@selector(refresh)];
 	[self performSelector:@selector(loadNextPreview:) withObject:@0 afterDelay:0];
 }
 
@@ -94,7 +162,7 @@
 }
 
 - (void)refreshControls {
-	if (self.window) [_strip refresh];
+	if (self.window) [_pages makeObjectsPerformSelector:@selector(refresh)];
 }
 
 - (void)unload {
@@ -103,39 +171,62 @@
 	[_cards removeAllObjects];
 }
 
+- (void)remove:(SXCard *)card {
+	[card removeFromSuperview];
+	[_cards removeObject:card];
+	[UIView animateWithDuration:0.2 animations:^{ [self layoutCards]; }];
+}
+
 - (void)cardTapped:(SXCard *)card {
 	SXOpenApp(card.identifier);
 }
 
 - (void)cardSwipedAway:(SXCard *)card {
-	[card removeFromSuperview];
 	if (![_cards containsObject:card]) return; // the switcher closed during the animation
-	[_cards removeObject:card];
+	if (SXIsPlaying() && [card.identifier isEqualToString:SXNowPlayingApp()]) {
+		_cardToQuit = card;
+		[self ask:[NSString stringWithFormat:@"Quit %@?", SXAppName(card.identifier)]
+		   detail:@"It is playing audio, which will stop."
+		   button:@"Quit"
+		      tag:AlertQuitPlaying];
+		return;
+	}
+	[self remove:card];
 	SXQuitApp(card.identifier);
-	[UIView animateWithDuration:0.2 animations:^{ [self layoutCards]; }];
 }
 
 - (void)cardHeld:(SXCard *)card {
 	_appsToQuit = [_cards valueForKey:@"identifier"];
-	[[[UIAlertView alloc] initWithTitle:@"Quit all apps?"
-	                            message:@"An app that is playing audio stays open."
-	                           delegate:self
-	                  cancelButtonTitle:@"Cancel"
-	                  otherButtonTitles:@"Quit All", nil] show];
+	[self ask:@"Quit all apps?" detail:@"An app that is playing audio stays open." button:@"Quit All" tag:AlertQuitAll];
+}
+
+- (void)ask:(NSString *)title detail:(NSString *)detail button:(NSString *)button tag:(NSInteger)tag {
+	UIAlertView *alert = [[UIAlertView alloc] initWithTitle:title message:detail delegate:self cancelButtonTitle:@"Cancel" otherButtonTitles:button, nil];
+	alert.tag = tag;
+	[alert show];
 }
 
 - (void)alertView:(UIAlertView *)alert clickedButtonAtIndex:(NSInteger)button {
-	if (button == alert.cancelButtonIndex) return;
+	BOOL cancelled = button == alert.cancelButtonIndex;
+	if (alert.tag == AlertQuitPlaying) {
+		SXCard *card = _cardToQuit;
+		_cardToQuit = nil;
+		if (cancelled) {
+			[card putBack];
+		} else if (card) {
+			[self remove:card];
+			SXQuitApp(card.identifier);
+		}
+		return;
+	}
+	if (cancelled) return;
 	NSString *playing = SXIsPlaying() ? SXNowPlayingApp() : nil;
 	for (NSString *identifier in _appsToQuit) {
 		if (![identifier isEqualToString:playing]) SXQuitApp(identifier);
 	}
 	for (SXCard *card in [_cards copy]) {
-		if ([card.identifier isEqualToString:playing]) continue;
-		[card removeFromSuperview];
-		[_cards removeObject:card];
+		if (![card.identifier isEqualToString:playing]) [self remove:card];
 	}
-	[UIView animateWithDuration:0.2 animations:^{ [self layoutCards]; }];
 }
 
 @end

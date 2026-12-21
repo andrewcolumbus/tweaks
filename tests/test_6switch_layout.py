@@ -27,6 +27,7 @@ class LayoutTest(unittest.TestCase):
             ("SXMetricsForScreen", Metrics, [c_float, c_float, c_bool]),
             ("SXCardX", c_float, [c_int, Metrics]),
             ("SXContentWidth", c_float, [c_int, Metrics]),
+            ("SXSnapOffset", c_float, [c_float] * 6),
             ("SXDragOffset", c_float, [c_float]),
             ("SXDragAlpha", c_float, [c_float, c_float]),
             ("SXShouldClose", c_bool, [c_float, c_float, c_float]),
@@ -53,19 +54,34 @@ class LayoutTest(unittest.TestCase):
         self.assertGreater(self.c.SXCardX(1, m), self.c.SXCardX(0, m) + m.cardWidth)
         self.assertGreater(self.c.SXContentWidth(3, m), self.c.SXCardX(2, m) + m.cardWidth)
 
-    def test_only_an_upward_swipe_closes(self):
-        self.assertTrue(self.c.SXShouldClose(-80, 0, 140), "dragged far enough")
-        self.assertTrue(self.c.SXShouldClose(-20, -900, 140), "flicked")
-        self.assertFalse(self.c.SXShouldClose(-20, 0, 140), "short drag")
-        self.assertFalse(self.c.SXShouldClose(-5, -900, 140), "a twitch")
-        self.assertFalse(self.c.SXShouldClose(-80, 500, 140), "changed their mind")
-        self.assertFalse(self.c.SXShouldClose(120, 900, 140), "pulled down")
+    def test_only_a_downward_swipe_closes(self):
+        self.assertTrue(self.c.SXShouldClose(80, 0, 140), "dragged far enough")
+        self.assertTrue(self.c.SXShouldClose(20, 900, 140), "flicked")
+        self.assertFalse(self.c.SXShouldClose(20, 0, 140), "short drag")
+        self.assertFalse(self.c.SXShouldClose(5, 900, 140), "a twitch")
+        self.assertFalse(self.c.SXShouldClose(80, -500, 140), "changed their mind")
+        self.assertFalse(self.c.SXShouldClose(-120, -900, 140), "pushed up")
 
-    def test_drag_follows_the_finger_up_and_resists_down(self):
-        self.assertEqual(self.c.SXDragOffset(-40), -40)
-        self.assertEqual(self.c.SXDragOffset(40), 10)
-        self.assertEqual(self.c.SXDragAlpha(30, 140), 1)
-        self.assertAlmostEqual(self.c.SXDragAlpha(-500, 140), 0.3, places=5)
+    def test_drag_follows_the_finger_down_and_resists_up(self):
+        self.assertEqual(self.c.SXDragOffset(40), 40)
+        self.assertEqual(self.c.SXDragOffset(-40), -10)
+        self.assertEqual(self.c.SXDragAlpha(-30, 140), 1)
+        self.assertAlmostEqual(self.c.SXDragAlpha(500, 140), 0.3, places=5)
+
+    def snap(self, start, target, velocity=0):
+        return self.c.SXSnapOffset(start, target, velocity, 320, 120, 1000)
+
+    def test_swiping_moves_one_whole_page_at_a_time(self):
+        self.assertEqual(self.snap(640, 300, -2), 320, "apps to music")
+        self.assertEqual(self.snap(320, -200, -3), 0, "music to toggles")
+        self.assertEqual(self.snap(0, 900, 3), 320, "a hard swipe still stops at music")
+        self.assertEqual(self.snap(320, 350), 320, "a nudge goes back")
+        self.assertEqual(self.snap(0, -50, -1), 0, "nothing before the toggles")
+
+    def test_cards_line_up_and_a_hard_swipe_back_stops_at_the_first(self):
+        self.assertEqual(self.snap(640, 870, 1), 880)
+        self.assertEqual(self.snap(880, 5000, 4), 1000, "stops at the last card")
+        self.assertEqual(self.snap(880, 100, -4), 640)
 
 
 if __name__ == "__main__":

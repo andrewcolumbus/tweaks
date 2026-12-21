@@ -1,5 +1,6 @@
 #import <objc/runtime.h>
 #import "SXLayout.h"
+#import "SXSystem.h"
 #import "SXTray.h"
 #import "SpringBoard6.h"
 
@@ -55,6 +56,30 @@ static UIView *viewIvar(id object, const char *name) {
 - (void)viewDidDisappear {
 	%orig;
 	[tray unload];
+}
+
+%end
+
+// Three ways out of an app. Each takes its picture before anything on screen moves.
+%hook SBUIController
+
+- (BOOL)clickedMenuButton {
+	SXCaptureFrontApp();
+	return %orig;
+}
+
+- (BOOL)_activateSwitcher:(double)duration fromSystemGesture:(BOOL)gesture {
+	SXCaptureFrontApp();
+	return %orig;
+}
+
+%end
+
+%hook SBApplication
+
+- (void)willDeactivateForEventsOnly:(BOOL)eventsOnly {
+	if (!eventsOnly) SXCaptureFrontApp();
+	%orig;
 }
 
 %end

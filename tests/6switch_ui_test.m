@@ -3,6 +3,8 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "SXCard.h"
+#import "SXPages.h"
+#import "SXShots.h"
 #import "SXSystem.h"
 #import "SXTray.h"
 
@@ -36,6 +38,8 @@ void SXQuitApp(NSString *identifier) { [quit addObject:identifier]; }
 NSString *SXNowPlayingApp(void) { return @"music"; }
 NSString *SXNowPlayingTitle(void) { return @"Track title"; }
 NSString *SXNowPlayingArtist(void) { return @"Artist name"; }
+static BOOL hasArtwork = NO;
+UIImage *SXNowPlayingArtwork(void) { return hasArtwork ? Fill(CGSizeMake(120, 120), 0.6, 0) : nil; }
 BOOL SXIsPlaying(void) { return playing; }
 void SXPlayPause(void) { playing = !playing; }
 void SXChangeTrack(int direction) {}
@@ -79,6 +83,69 @@ static void Save(UIView *view, const char *folder, NSString *name) {
 	[png writeToFile:[@(folder) stringByAppendingPathComponent:name] atomically:YES];
 }
 
+// A phone screen that is red at the edge which is the app's top, and blue everywhere else.
+static UIImage *Screen(CGRect top) {
+	UIGraphicsBeginImageContextWithOptions(CGSizeMake(320, 568), YES, 1);
+	[[UIColor blueColor] setFill];
+	UIRectFill(CGRectMake(0, 0, 320, 568));
+	[[UIColor redColor] setFill];
+	UIRectFill(top);
+	UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
+	UIGraphicsEndImageContext();
+	return image;
+}
+static BOOL IsRed(UIImage *image, CGFloat x, CGFloat y) {
+	unsigned char pixel[4] = {0};
+	CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+	CGContextRef context = CGBitmapContextCreate(pixel, 1, 1, 8, 4, space, kCGImageAlphaPremultipliedLast);
+	UIGraphicsPushContext(context);
+	CGContextTranslateCTM(context, 0, 1);
+	CGContextScaleCTM(context, 1, -1);
+	[image drawAtPoint:CGPointMake(-x, -y)];
+	UIGraphicsPopContext();
+	CGContextRelease(context);
+	CGColorSpaceRelease(space);
+	return pixel[0] > 200 && pixel[2] < 60;
+}
+static void CheckShots(void) {
+	CGSize size = CGSizeMake(100, 177);
+	CGRect tops[] = {{{0, 0}, {320, 60}}, {{0, 508}, {320, 60}}, {{260, 0}, {60, 568}}, {{0, 0}, {60, 568}}};
+	int orientations[] = {UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationLandscapeLeft};
+	for (int i = 0; i < 4; i++) {
+		UIImage *shot = SXShotPrepare(Screen(tops[i]), orientations[i], size, 2);
+		CHECK(CGSizeEqualToSize(shot.size, size));
+		CHECK(IsRed(shot, 50, 5) && !IsRed(shot, 50, 170)); // the app's top is at the top
+	}
+	CHECK(SXShotPrepare(nil, 1, size, 2) == nil);
+	UIGraphicsBeginImageContextWithOptions(CGSizeMake(320, 568), YES, 1);
+	UIImage *black = UIGraphicsGetImageFromCurrentImageContext();
+	UIGraphicsEndImageContext();
+	CHECK(SXShotPrepare(black, 1, size, 2) == nil); // the capture failed
+
+	NSString *path = [SX_SHOTS_FOLDER stringByAppendingPathComponent:@"com.example_app.jpg"];
+	CHECK(SXShotLoad(@"com.example/app") == nil);
+	SXShotSave(@"com.example/app", Screen(tops[0]), 1, size);
+	Wait(0.5);
+	CHECK(IsRed(SXShotLoad(@"com.example/app"), 50, 5));
+	CHECK([[NSFileManager defaultManager] fileExistsAtPath:path]);
+	SXShotSave(@"com.example/app", Screen(tops[0]), 1, size);
+	SXShotDelete(@"com.example/app"); // even while a save is under way
+	Wait(0.5);
+	CHECK(SXShotLoad(@"com.example/app") == nil);
+	CHECK(![[NSFileManager defaultManager] fileExistsAtPath:path]);
+}
+
+// Every control is inside its page, and none covers another.
+static void CheckPagesFit(UIView *tray) {
+	for (UIView *page in All(tray, [SXPage class])) {
+		NSMutableArray *controls = [All(page, [UIControl class]) mutableCopy];
+		for (UIControl *a in controls) {
+			CHECK(CGRectContainsRect(page.bounds, a.frame));
+			for (UIControl *b in controls) CHECK(a == b || !CGRectIntersectsRect(CGRectInset(a.frame, 1, 1), CGRectInset(b.frame, 1, 1)));
+		}
+	}
+}
+
 int main(int argc, char **argv) {
 	@autoreleasepool {
 		const char *folder = argc > 1 ? argv[1] : NULL;
@@ -90,7 +157,9 @@ int main(int argc, char **argv) {
 		method_setImplementation(class_getInstanceMethod([UIAlertView class], @selector(show)),
 		                         imp_implementationWithBlock(^(id alert) {}));
 
-		SXTray *tray = [[SXTray alloc] initWithFrame:CGRectMake(0, 0, 320, 272)];
+		CheckShots();
+
+		SXTray *tray = [[SXTray alloc] initWithFrame:CGRectMake(0, 0, 320, 238)];
 		[tray showApps:@[@"mail", @"a.download", @"notes", @"music", @"maps"]];
 		NSArray *cards = All(tray, [SXCard class]);
 		CHECK([[cards valueForKey:@"identifier"] isEqual:(@[@"mail", @"notes", @"music", @"maps"])]);
@@ -99,21 +168,16 @@ int main(int argc, char **argv) {
 		CHECK([cards[0] previewLoaded] && [cards[2] previewLoaded]);
 		CHECK(![cards[3] previewLoaded]); // no preview, so it keeps its large icon
 		[tray layoutIfNeeded];
+		Save(tray, folder, @"apps.png");
+
+		UIScrollView *scroller = All(tray, [UIScrollView class])[0];
+		CHECK(scroller.contentOffset.x == 640); // it opens on the apps
+		CHECK([cards[0] frame].origin.x >= 640);
+		scroller.contentOffset = CGPointMake(320, 0);
+		Save(tray, folder, @"music.png");
+		scroller.contentOffset = CGPointMake(0, 0);
 		Save(tray, folder, @"toggles.png");
-
-		UIScrollView *pager = (UIScrollView *)Button(tray, @"Wi-Fi").superview;
-		CHECK(pager.contentSize.width == 960);
-		pager.contentOffset = CGPointMake(320, 0);
-		Save(tray, folder, @"media.png");
-		pager.contentOffset = CGPointMake(640, 0);
-		Save(tray, folder, @"sliders.png");
-
-		// Every control stays on its own page.
-		for (UIView *view in pager.subviews) {
-			if (![view isKindOfClass:[UIControl class]] && ![view isKindOfClass:[UILabel class]]) continue;
-			CHECK(view.frame.size.width > 0 && CGRectGetMinY(view.frame) >= 0);
-			CHECK((int)(CGRectGetMinX(view.frame) / 320) == (int)((CGRectGetMaxX(view.frame) - 1) / 320));
-		}
+		CheckPagesFit(tray);
 
 		CHECK([Button(tray, @"Wi-Fi").accessibilityValue isEqual:@"On"]);
 		CHECK([Button(tray, @"Bluetooth").accessibilityValue isEqual:@"Off"]);
@@ -135,6 +199,21 @@ int main(int argc, char **argv) {
 		CHECK([quit isEqual:@[@"mail"]]);
 		CHECK(All(tray, [SXCard class]).count == 2);
 
+		// Quitting the app that plays audio asks first.
+		UIAlertView *alert = [[UIAlertView alloc] init];
+		alert.tag = 2;
+		[quit removeAllObjects];
+		cards = All(tray, [SXCard class]);
+		[delegate cardSwipedAway:cards[1]];
+		CHECK(quit.count == 0);
+		[delegate alertView:alert clickedButtonAtIndex:alert.cancelButtonIndex];
+		CHECK(quit.count == 0 && All(tray, [SXCard class]).count == 2);
+		[delegate cardSwipedAway:cards[1]];
+		[delegate alertView:alert clickedButtonAtIndex:1];
+		CHECK([quit isEqual:@[@"music"]]);
+		[tray showApps:@[@"notes", @"music"]];
+		cards = All(tray, [SXCard class]);
+
 		// Quit All still works if the switcher closes behind the alert, and spares the music.
 		[quit removeAllObjects];
 		[delegate cardHeld:cards[1]];
@@ -148,7 +227,14 @@ int main(int argc, char **argv) {
 		Wait(0.5);
 		[tray layoutIfNeeded];
 		Save(tray, folder, @"landscape.png");
-		for (SXCard *card in All(tray, [SXCard class])) CHECK(CGRectGetMaxY(card.frame) <= 176 - 52);
+		for (SXCard *card in All(tray, [SXCard class])) CHECK(CGRectGetMaxY(card.frame) <= 176);
+		CheckPagesFit(tray);
+		hasArtwork = YES;
+		[tray showApps:@[@"mail"]];
+		[(UIScrollView *)All(tray, [UIScrollView class])[0] setContentOffset:CGPointMake(568, 0)];
+		Save(tray, folder, @"landscape-music.png");
+		[(UIScrollView *)All(tray, [UIScrollView class])[0] setContentOffset:CGPointZero];
+		Save(tray, folder, @"landscape-toggles.png");
 	}
 	return failures ? 1 : 0;
 }

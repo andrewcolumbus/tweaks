@@ -3,13 +3,15 @@
 
 NSString *SXAppName(NSString *identifier);
 UIImage *SXAppIcon(NSString *identifier);
-UIImage *SXAppPreview(NSString *identifier, CGSize size); // nil if iOS has none
+UIImage *SXAppPreview(NSString *identifier, CGSize size); // a real screenshot, or nil
+void SXCaptureFrontApp(void); // call this while the app still fills the screen
 void SXOpenApp(NSString *identifier);
 void SXQuitApp(NSString *identifier);
 
 NSString *SXNowPlayingApp(void);
 NSString *SXNowPlayingTitle(void);
 NSString *SXNowPlayingArtist(void);
+UIImage *SXNowPlayingArtwork(void); // nil if the song has none
 BOOL SXIsPlaying(void);
 void SXPlayPause(void);
 void SXChangeTrack(int direction);

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 114">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#5d6d80"/><stop offset="1" stop-color="#1a212a"/>
+      <stop offset="0" stop-color="#9a6a48"/><stop offset="1" stop-color="#2e1a10"/>
     </linearGradient>
     <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffc766"/><stop offset="1" stop-color="#e07f0c"/>
@@ -19,5 +19,5 @@
     <rect x="69" y="40" width="34" height="50" rx="5"/>
   </g>
   <rect filter="url(#drop)" x="34" y="20" width="46" height="68" rx="6" fill="url(#card)"/>
-  <path d="M57 34l16 18H63.500v20h-13V52H41z" fill="url(#side)"/>
+  <path d="M57 74L41 56h9.500V36h13v20H73z" fill="url(#side)"/>
 </svg>

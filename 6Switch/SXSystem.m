@@ -1,4 +1,7 @@
 #import "SXSystem.h"
+#import <dlfcn.h>
+#import "SXLayout.h"
+#import "SXShots.h"
 #import "SpringBoard6.h"
 
 #define SHARED(name) ((name *)[NSClassFromString(@#name) sharedInstance])
@@ -16,24 +19,56 @@ UIImage *SXAppIcon(NSString *identifier) {
 	return [[model leafIconForIdentifier:identifier] getIconImage:2]; // 2 is the Home screen size
 }
 
-UIImage *SXAppPreview(NSString *identifier, CGSize size) {
+// The picture that iOS saved when the app was last open. Many apps only have a launch image, which
+// isn't a real screenshot, so this leaves those out.
+static UIImage *savedByiOS(SBApplication *application) {
+	int orientations[] = {UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationLandscapeLeft};
+	BOOL real = NO;
+	for (int i = 0; i < 3 && !real; i++) real = [application isSnapshotPresentForLaunchingInterfaceOrientation:orientations[i]];
+	if (!real) return nil;
 	BOOL isDefault = NO;
 	int original = 0, current = 0;
-	UIImage *image = [app(identifier) defaultImage:&isDefault
-	                                preferredScale:[UIScreen mainScreen].scale
-	                           originalOrientation:&original
-	                            currentOrientation:&current
-	                               canUseIOSurface:NO];
-	if (![image isKindOfClass:[UIImage class]] || image.size.width <= 0 || image.size.height <= 0) return nil;
+	UIImage *image = [application defaultImage:&isDefault
+	                            preferredScale:[UIScreen mainScreen].scale
+	                       originalOrientation:&original
+	                        currentOrientation:&current
+	                           canUseIOSurface:NO];
+	return [image isKindOfClass:[UIImage class]] ? image : nil;
+}
 
-	// Keep a copy at card size: a full-screen picture for every app would run SpringBoard out of memory.
-	CGFloat scale = MAX(size.width / image.size.width, size.height / image.size.height);
-	CGSize fill = CGSizeMake(image.size.width * scale, image.size.height * scale);
-	UIGraphicsBeginImageContextWithOptions(size, YES, 0);
-	[image drawInRect:CGRectMake((size.width - fill.width) / 2, 0, fill.width, fill.height)];
-	UIImage *preview = UIGraphicsGetImageFromCurrentImageContext();
-	UIGraphicsEndImageContext();
-	return preview;
+UIImage *SXAppPreview(NSString *identifier, CGSize size) {
+	UIImage *shot = SXShotLoad(identifier);
+	if (shot) return shot;
+	// A copy at card size: a full-screen picture for every app would run SpringBoard out of memory.
+	return SXShotPrepare(savedByiOS(app(identifier)), UIInterfaceOrientationPortrait, size, [UIScreen mainScreen].scale);
+}
+
+// Only the app itself should be in the picture.
+static BOOL appFillsScreen(void) {
+	if ([SHARED(SBUIController) isSwitcherShowing]) return NO;
+	if ([(SBAwayController *)[NSClassFromString(@"SBAwayController") sharedAwayController] isLocked]) return NO;
+	return ![SHARED(SBBulletinListController) listViewIsActive];
+}
+
+void SXCaptureFrontApp(void) {
+	static NSString *last;
+	static CFAbsoluteTime when;
+	static CFTypeRef (*createScreenImage)(void);
+	if (!createScreenImage) createScreenImage = (CFTypeRef (*)(void))dlsym(RTLD_DEFAULT, "_UICreateScreenUIImage");
+
+	SBApplication *front = [(SpringBoard *)[UIApplication sharedApplication] _accessibilityFrontMostApplication];
+	NSString *identifier = [front displayIdentifier];
+	if (!identifier || !createScreenImage || !appFillsScreen()) return;
+	// Leaving an app gets here more than once. The first picture is the one from before anything moved.
+	CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+	if ([identifier isEqualToString:last] && now - when < 1.5) return;
+	last = identifier;
+	when = now;
+
+	CGSize screen = [UIScreen mainScreen].bounds.size;
+	SXMetrics metrics = SXMetricsForScreen(screen.width, screen.height, false);
+	UIImage *image = CFBridgingRelease(createScreenImage());
+	if (image) SXShotSave(identifier, image, [front statusBarOrientation], CGSizeMake(metrics.cardWidth, metrics.cardHeight));
 }
 
 void SXOpenApp(NSString *identifier) {
@@ -44,6 +79,7 @@ void SXOpenApp(NSString *identifier) {
 void SXQuitApp(NSString *identifier) {
 	SBApplication *application = app(identifier);
 	if (!application) return;
+	SXShotDelete(identifier);
 	[SHARED(SBAppSwitcherController) _removeApplicationFromRecents:application];
 	if ([application isRunning] && [application bundleIdentifier]) {
 		BKSTerminateApplicationForReasonAndReportWithDescription([application bundleIdentifier], 5, NO, nil);
@@ -53,6 +89,10 @@ void SXQuitApp(NSString *identifier) {
 NSString *SXNowPlayingApp(void) { return [[SHARED(SBMediaController) nowPlayingApplication] displayIdentifier]; }
 NSString *SXNowPlayingTitle(void) { return [SHARED(SBMediaController) nowPlayingTitle]; }
 NSString *SXNowPlayingArtist(void) { return [SHARED(SBMediaController) nowPlayingArtist]; }
+UIImage *SXNowPlayingArtwork(void) {
+	NSData *data = [SHARED(SBMediaController) _nowPlayingInfo][@"artworkData"];
+	return [data isKindOfClass:[NSData class]] ? [UIImage imageWithData:data] : nil;
+}
 BOOL SXIsPlaying(void) { return [SHARED(SBMediaController) isPlaying]; }
 void SXPlayPause(void) { [SHARED(SBMediaController) togglePlayPause]; }
 void SXChangeTrack(int direction) { [SHARED(SBMediaController) changeTrack:direction]; }
