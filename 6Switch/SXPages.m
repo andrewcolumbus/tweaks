@@ -10,8 +10,8 @@
 
 - (UISlider *)addSlider:(NSString *)name action:(SEL)action {
 	UISlider *slider = [[UISlider alloc] init];
-	[slider setThumbImage:SXBrassKnob() forState:UIControlStateNormal];
-	[slider setThumbImage:SXBrassKnob() forState:UIControlStateHighlighted];
+	[slider setThumbImage:SXSteelKnob() forState:UIControlStateNormal];
+	[slider setThumbImage:SXSteelKnob() forState:UIControlStateHighlighted];
 	[slider setMinimumTrackImage:SXSliderTrack(YES) forState:UIControlStateNormal];
 	[slider setMaximumTrackImage:SXSliderTrack(NO) forState:UIControlStateNormal];
 	slider.accessibilityLabel = name;
@@ -148,8 +148,8 @@
 }
 
 - (void)setGlyph:(SXGlyph)glyph on:(UIButton *)button {
-	[button setImage:SXBrassButton(glyph, NO) forState:UIControlStateNormal];
-	[button setImage:SXBrassButton(glyph, YES) forState:UIControlStateHighlighted];
+	[button setImage:SXSteelButton(glyph, NO) forState:UIControlStateNormal];
+	[button setImage:SXSteelButton(glyph, YES) forState:UIControlStateHighlighted];
 }
 
 - (void)layoutSubviews {

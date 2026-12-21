@@ -24,7 +24,6 @@ float SXContentWidth(int count, SXMetrics metrics);
 // and line up with the edge. step is the distance between cards, maximum the furthest offset.
 float SXSnapOffset(float start, float target, float velocity, float pageWidth, float step, float maximum);
 
-// dy and velocity are positive when the finger moves down.
-float SXDragOffset(float dy);
+// Swiping a card up or down quits its app. dy and velocity are negative when the finger moves up.
 float SXDragAlpha(float dy, float cardHeight);
 bool SXShouldClose(float dy, float velocity, float cardHeight);

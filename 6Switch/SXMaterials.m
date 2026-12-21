@@ -45,37 +45,14 @@ static float grain(unsigned *seed) {
 	return (*seed >> 16 & 0x7fff) / 32767.0f;
 }
 
-UIColor *SXLeather(void) {
-	static UIColor *leather;
-	if (leather) return leather;
-	const CGFloat side = 96;
-	leather = [UIColor colorWithPatternImage:draw(CGSizeMake(side, side), ^(CGContextRef context) {
-		[RGB(0x3b271b) setFill];
-		CGContextFillRect(context, CGRectMake(0, 0, side, side));
-		unsigned seed = 6;
-		for (int i = 0; i < 1500; i++) {
-			CGFloat x = grain(&seed) * side, y = grain(&seed) * side, w = 1.5 + grain(&seed) * 3.5, h = 1 + grain(&seed) * 2;
-			// Each pore is a dark dent with a lit lower edge. Pores that cross an edge wrap round.
-			for (int wrap = 0; wrap < 4; wrap++) {
-				CGRect pore = CGRectMake(x - (wrap & 1) * side, y - (wrap >> 1) * side, w, h);
-				[WHITE(0.045) setFill];
-				CGContextFillEllipseInRect(context, CGRectOffset(pore, 0, 0.7));
-				[BLACK(0.13) setFill];
-				CGContextFillEllipseInRect(context, pore);
-			}
-		}
-	})];
-	return leather;
-}
-
-// Turned brass: light catches it in a cross, as on a real lathe-cut face.
-static void brassDisc(CGContextRef context, CGRect box) {
+// Turned steel: light catches it in a cross, as on a real lathe-cut face.
+static void steelDisc(CGContextRef context, CGRect box) {
 	CGContextSaveGState(context);
 	CGContextSetShadowWithColor(context, CGSizeMake(0, 2), 3, BLACK(0.75).CGColor);
-	[RGB(0x6b4c1c) setFill];
+	[RGB(0x4a4d51) setFill];
 	[oval(box) fill];
 	CGContextRestoreGState(context);
-	shade(context, oval(box), RGB(0xfff0c0), RGB(0x6f4d17));
+	shade(context, oval(box), RGB(0xffffff), RGB(0x55585c));
 
 	CGRect face = CGRectInset(box, 1.5, 1.5);
 	CGPoint center = CGPointMake(CGRectGetMidX(face), CGRectGetMidY(face));
@@ -86,7 +63,7 @@ static void brassDisc(CGContextRef context, CGRect box) {
 	for (int i = 0; i < wedges; i++) {
 		float angle = i * 2 * M_PI / wedges;
 		float light = 0.70f + 0.20f * cosf(2 * (angle - 2.2f)) + 0.05f * grain(&seed);
-		[[UIColor colorWithRed:light green:light * 0.80f blue:light * 0.46f alpha:1] setFill];
+		[[UIColor colorWithRed:light * 0.97f green:light * 0.985f blue:light alpha:1] setFill];
 		UIBezierPath *wedge = [UIBezierPath bezierPath];
 		[wedge moveToPoint:center];
 		[wedge addArcWithCenter:center radius:face.size.width startAngle:angle - 0.01 endAngle:angle + 2 * M_PI / wedges + 0.02 clockwise:YES];
@@ -96,10 +73,10 @@ static void brassDisc(CGContextRef context, CGRect box) {
 	CGContextRestoreGState(context);
 }
 
-UIImage *SXBrassKnob(void) {
+UIImage *SXSteelKnob(void) {
 	return draw(CGSizeMake(32, 34), ^(CGContextRef context) {
 		CGRect box = CGRectMake(3, 2, 26, 26);
-		brassDisc(context, box);
+		steelDisc(context, box);
 		// A shallow dish for the fingertip, lit from below.
 		shade(context, oval(CGRectInset(box, 7, 7)), BLACK(0.35), WHITE(0.35));
 	});
@@ -112,7 +89,7 @@ static void addTriangle(UIBezierPath *path, CGFloat fromX, CGFloat toX) {
 	[path closePath];
 }
 
-UIImage *SXBrassButton(SXGlyph glyph, BOOL pressed) {
+UIImage *SXSteelButton(SXGlyph glyph, BOOL pressed) {
 	UIBezierPath *path = [UIBezierPath bezierPath];
 	switch (glyph) {
 		case SXGlyphPrevious: addTriangle(path, 8, 0); addTriangle(path, 16, 8); break;
@@ -127,7 +104,7 @@ UIImage *SXBrassButton(SXGlyph glyph, BOOL pressed) {
 		// The dark ring is the hole that the button sits in.
 		shade(context, oval(CGRectMake(1, 1, 44, 44)), BLACK(0.75), WHITE(0.16));
 		CGRect box = CGRectMake(4, 4, 38, 38);
-		brassDisc(context, box);
+		steelDisc(context, box);
 		if (pressed) {
 			[BLACK(0.3) setFill];
 			[oval(box) fill];
@@ -136,7 +113,7 @@ UIImage *SXBrassButton(SXGlyph glyph, BOOL pressed) {
 		[WHITE(0.55) setFill];
 		[path fill]; // the lit lower lip of the engraving
 		CGContextTranslateCTM(context, 0, -1);
-		[RGB(0x38260c) setFill];
+		[RGB(0x25282c) setFill];
 		[path fill];
 	});
 }
@@ -146,14 +123,14 @@ UIImage *SXRocker(BOOL on) {
 		CGRect plate = CGRectMake(3, 2, 44, 66);
 		CGContextSaveGState(context);
 		CGContextSetShadowWithColor(context, CGSizeMake(0, 2), 3, BLACK(0.7).CGColor);
-		[RGB(0x6b4c1c) setFill];
+		[RGB(0x4a4d51) setFill];
 		[rounded(plate, 8) fill];
 		CGContextRestoreGState(context);
-		shade(context, rounded(plate, 8), RGB(0xf6dfa0), RGB(0x80591d));
-		shade(context, rounded(CGRectInset(plate, 1.5, 1.5), 7), RGB(0xc79d4e), RGB(0xa67a30));
+		shade(context, rounded(plate, 8), RGB(0xf4f5f7), RGB(0x6b6f74));
+		shade(context, rounded(CGRectInset(plate, 1.5, 1.5), 7), RGB(0xb4b8bd), RGB(0x868b91));
 
 		CGRect well = CGRectInset(plate, 6, 6);
-		[RGB(0x0c0a09) setFill];
+		[RGB(0x0a0a0b) setFill];
 		[rounded(well, 4) fill];
 
 		// The pressed half falls into shadow and the raised half catches the light.
@@ -165,13 +142,13 @@ UIImage *SXRocker(BOOL on) {
 		[rounded(rocker, 3) addClip];
 		UIBezierPath *topPath = [UIBezierPath bezierPathWithRect:top], *bottomPath = [UIBezierPath bezierPathWithRect:bottom];
 		if (on) {
-			shade(context, topPath, RGB(0x14110f), RGB(0x39322d));
-			shade(context, bottomPath, RGB(0x6a5f56), RGB(0x3a332e));
+			shade(context, topPath, RGB(0x111214), RGB(0x323438));
+			shade(context, bottomPath, RGB(0x666a6f), RGB(0x34373a));
 			[WHITE(0.4) setFill];
 			CGContextFillRect(context, CGRectMake(bottom.origin.x, CGRectGetMaxY(bottom) - 1.5, bottom.size.width, 1.5));
 		} else {
-			shade(context, topPath, RGB(0x6f645b), RGB(0x4b433c));
-			shade(context, bottomPath, RGB(0x2b2521), RGB(0x14110f));
+			shade(context, topPath, RGB(0x6c7075), RGB(0x474a4e));
+			shade(context, bottomPath, RGB(0x25272a), RGB(0x111214));
 			[WHITE(0.45) setFill];
 			CGContextFillRect(context, CGRectMake(top.origin.x, top.origin.y, top.size.width, 1.5));
 		}
@@ -204,7 +181,7 @@ UIImage *SXSliderTrack(BOOL lit) {
 		shade(context, rounded(CGRectMake(0, 0, 15, 11), 5.5), BLACK(0.6), WHITE(0.22));
 		UIBezierPath *groove = rounded(CGRectMake(1, 1, 13, 9), 4.5);
 		if (lit) shade(context, groove, RGB(0xb75f00), RGB(0xffc14d));
-		else shade(context, groove, RGB(0x050403), RGB(0x2e211a));
+		else shade(context, groove, RGB(0x040405), RGB(0x2a2c2f));
 	}) resizableImageWithCapInsets:UIEdgeInsetsMake(0, 7, 0, 7)];
 }
 
@@ -233,13 +210,13 @@ UIImage *SXGloss(CGSize size) {
 UIImage *SXRecord(CGFloat side) {
 	return draw(CGSizeMake(side, side), ^(CGContextRef context) {
 		CGRect all = CGRectMake(0, 0, side, side);
-		shade(context, [UIBezierPath bezierPathWithRect:all], RGB(0xcdb58a), RGB(0x8d7347));
+		shade(context, [UIBezierPath bezierPathWithRect:all], RGB(0xc9cdd2), RGB(0x80858b));
 		CGPoint center = CGPointMake(side / 2, side / 2);
 		CGFloat radius = side * 0.45;
 		CGRect disc = CGRectMake(center.x - radius, center.y - radius, 2 * radius, 2 * radius);
 		CGContextSaveGState(context);
 		CGContextSetShadowWithColor(context, CGSizeMake(0, 2), 4, BLACK(0.6).CGColor);
-		[RGB(0x120f0e) setFill];
+		[RGB(0x101011) setFill];
 		[oval(disc) fill];
 		CGContextRestoreGState(context);
 		for (CGFloat r = radius - 3; r > radius * 0.42; r -= 2) {
@@ -267,7 +244,7 @@ UIImage *SXRecord(CGFloat side) {
 UILabel *SXEngravedLabel(CGFloat fontSize, BOOL bright) {
 	UILabel *label = [[UILabel alloc] init];
 	label.font = [UIFont boldSystemFontOfSize:fontSize];
-	label.textColor = bright ? RGB(0xf4e6cc) : RGB(0xbfa582);
+	label.textColor = bright ? RGB(0xffffff) : RGB(0xb4b9bf);
 	label.shadowColor = BLACK(0.8);
 	label.shadowOffset = CGSizeMake(0, -1);
 	label.backgroundColor = [UIColor clearColor];
@@ -275,10 +252,10 @@ UILabel *SXEngravedLabel(CGFloat fontSize, BOOL bright) {
 }
 
 void SXFrame(CALayer *layer, CGFloat radius) {
-	layer.backgroundColor = RGB(0xf3ead8).CGColor;
+	layer.backgroundColor = RGB(0xf2f3f5).CGColor;
 	layer.cornerRadius = radius;
 	layer.borderWidth = 0.5;
-	layer.borderColor = RGB(0x8c7a5c).CGColor;
+	layer.borderColor = RGB(0x7c8086).CGColor;
 	layer.shadowColor = [UIColor blackColor].CGColor;
 	layer.shadowOpacity = 0.75;
 	layer.shadowRadius = 4;

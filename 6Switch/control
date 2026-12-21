@@ -1,6 +1,6 @@
 Package: com.andrewcolumbus.6switch
 Name: 6Switch
-Version: 1.1
+Version: 1.2
 Architecture: iphoneos-arm
 Description: An app switcher with previews, toggles and media controls.
 Maintainer: Andrew Columbus

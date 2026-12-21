@@ -1,5 +1,4 @@
 #import "SXTray.h"
-#import <QuartzCore/QuartzCore.h>
 #import "SXCard.h"
 #import "SXLayout.h"
 #import "SXMaterials.h"
@@ -25,9 +24,6 @@ enum { AlertQuitAll = 1, AlertQuitPlaying };
 	SXScroller *_scroller; // toggles, then music, then the cards
 	NSArray *_pages;
 	UILabel *_empty;
-	CAGradientLayer *_shade;
-	CAShapeLayer *_threadShadow;
-	CAShapeLayer *_thread;
 	NSMutableArray *_cards;
 	NSArray *_appsToQuit; // what "Quit All" covers, even if the switcher closes behind the alert
 	SXCard *_cardToQuit;
@@ -36,17 +32,7 @@ enum { AlertQuitAll = 1, AlertQuitPlaying };
 
 - (id)initWithFrame:(CGRect)frame {
 	if ((self = [super initWithFrame:frame])) {
-		self.backgroundColor = SXLeather();
 		_cards = [NSMutableArray array];
-
-		// The tray sits below the app, so its top edge is in shadow and its middle is lit.
-		_shade = [CAGradientLayer layer];
-		_shade.colors = @[(id)[UIColor colorWithWhite:0 alpha:0.75].CGColor, (id)[UIColor colorWithWhite:1 alpha:0.07].CGColor,
-		                  (id)[UIColor colorWithWhite:0 alpha:0].CGColor, (id)[UIColor colorWithWhite:0 alpha:0.5].CGColor];
-		_shade.locations = @[@0, @0.07, @0.55, @1];
-		[self.layer addSublayer:_shade];
-		_threadShadow = [self addStitches:[UIColor colorWithWhite:0 alpha:0.6]];
-		_thread = [self addStitches:[UIColor colorWithRed:0.85 green:0.68 blue:0.42 alpha:0.9]];
 
 		_scroller = [[SXScroller alloc] init];
 		_scroller.showsHorizontalScrollIndicator = NO;
@@ -67,15 +53,22 @@ enum { AlertQuitAll = 1, AlertQuitPlaying };
 	return self;
 }
 
-- (CAShapeLayer *)addStitches:(UIColor *)color {
-	CAShapeLayer *stitches = [CAShapeLayer layer];
-	stitches.strokeColor = color.CGColor;
-	stitches.fillColor = nil;
-	stitches.lineWidth = 1.5;
-	stitches.lineCap = kCALineCapRound;
-	stitches.lineDashPattern = @[@5, @4.5];
-	[self.layer addSublayer:stitches];
-	return stitches;
+// Hides everything under view except background and the views that hold it.
+static void hideStock(UIView *view, UIView *background, UIView *tray) {
+	for (UIView *child in view.subviews) {
+		if (child == background || child == tray) continue;
+		if (background && [background isDescendantOfView:child]) hideStock(child, background, tray);
+		else child.hidden = YES;
+	}
+}
+
+- (void)coverBar:(UIView *)bar background:(UIView *)background {
+	hideStock(bar, background, self);
+	if (background) background.frame = CGRectUnion(background.frame, [background.superview convertRect:bar.bounds fromView:bar]);
+	self.backgroundColor = background ? [UIColor clearColor] : [UIColor colorWithWhite:0.18 alpha:1];
+	if (self.superview != bar) [bar addSubview:self];
+	self.frame = bar.bounds;
+	[bar bringSubviewToFront:self];
 }
 
 - (SXMetrics)metrics {
@@ -87,20 +80,6 @@ enum { AlertQuitAll = 1, AlertQuitPlaying };
 - (void)layoutSubviews {
 	[super layoutSubviews];
 	CGFloat width = self.bounds.size.width, height = self.bounds.size.height;
-
-	[CATransaction begin];
-	[CATransaction setDisableActions:YES];
-	_shade.frame = self.bounds;
-	UIBezierPath *seam = [UIBezierPath bezierPath];
-	for (int i = 0; i < 2; i++) {
-		CGFloat y = i ? height - 5 : 6;
-		[seam moveToPoint:CGPointMake(3, y)];
-		[seam addLineToPoint:CGPointMake(width, y)];
-	}
-	_thread.path = seam.CGPath;
-	[seam applyTransform:CGAffineTransformMakeTranslation(0, 1)];
-	_threadShadow.path = seam.CGPath;
-	[CATransaction commit];
 
 	if (_scroller.bounds.size.width != width) { // it turned, so stay on the same page
 		CGFloat old = _scroller.bounds.size.width;
