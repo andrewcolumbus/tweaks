@@ -14,3 +14,4 @@ for f in Makefile Tweak.x control; do
 done
 echo "{ Filter = { Bundles = ( \"$bundle\" ); }; }" > "$name/$name.plist"
 echo "Created $name/. Edit $name/Tweak.x, then: cd $name && gmake package"
+echo "It also needs iOS 6 style artwork before release: draw $name/icon.svg, then run scripts/make-icon.sh $name/icon.svg"

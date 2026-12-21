@@ -1,0 +1,10 @@
+{
+  "how_to": [
+    "Install it, then let SpringBoard restart.",
+    "An alert shows the version of iOS that you are running."
+  ],
+  "features": ["Proves that a tweak built with this toolchain loads on your device."],
+  "changes": [
+    {"version": "0.0.1", "date": "2026-12-21", "notes": ["First release."]}
+  ]
+}

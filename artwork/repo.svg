@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 114">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fa9cf"/><stop offset="1" stop-color="#2f4a78"/>
+    </linearGradient>
+    <linearGradient id="steel" gradientUnits="userSpaceOnUse" x1="38" y1="0" x2="80" y2="0">
+      <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f1f4f8"/><stop offset="1" stop-color="#c3cdda"/>
+    </linearGradient>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2.500" stdDeviation="2" flood-color="#0c1c3a" flood-opacity=".6"/>
+    </filter>
+  </defs>
+  <rect width="114" height="114" fill="url(#bg)"/>
+  <g filter="url(#drop)">
+    <g transform="rotate(45 57 57)" fill="url(#steel)">
+      <path d="M47 9v17l10 6 10-6V9c8 3.500 13 11 13 20 0 8.500-5 16-13 19.500V82H47V48.500C39 45 34 37.500 34 29c0-9 5-16.500 13-20z"/>
+      <path fill-rule="evenodd" d="M57 78a14 14 0 1 1 0 28 14 14 0 1 1 0-28zm0 8a6 6 0 1 0 0 12 6 6 0 1 0 0-12z"/>
+    </g>
+  </g>
+</svg>

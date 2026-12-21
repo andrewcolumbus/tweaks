@@ -8,6 +8,8 @@ Depends: mobilesubstrate, firmware (>= 6.0)
 Architecture: iphoneos-arm
 Version: 0.0.1
 Installed-Size: 40
+Icon: http://andrewcolumbus.me/tweaks/assets/icons/com.andrewcolumbus.hellosix.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.hellosix/depiction.html
 Filename: debs/com.andrewcolumbus.hellosix_0.0.1_iphoneos-arm.deb
 Size: 3060
 MD5sum: dd8daa28e43bb5e68521f28617878e52

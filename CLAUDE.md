@@ -13,8 +13,27 @@ Run these from a tweak's folder, such as `HelloSix/`. Use `gmake`, not the old `
 | Check it is safe for iOS 6 | `../scripts/check-ios6.sh packages/<file>.deb` |
 | Install and restart SpringBoard | `gmake package install` |
 | Start a new tweak | `scripts/new-tweak.sh MyTweak [bundle-to-hook]` (from the root) |
+| Finish a tweak's artwork | `scripts/make-icon.sh MyTweak/icon.svg` (from the root) |
 
 Run `check-ios6.sh` before installing. A clean build does not prove that a binary loads on iOS 6.
+
+## Artwork (rule, 2026-12-21)
+
+**Every tweak and app needs its own iOS 6 style artwork.** It isn't finished without it, and
+`build-repo.sh` won't publish it.
+
+1. Draw `<Tweak>/icon.svg`: a square with `viewBox="0 0 114 114"`, filled to its edges. Use a vertical
+   gradient, lighter at the top, and one bold object that shows what the tweak does. Give the object
+   its own light gradient and a soft shadow below it.
+2. Run `scripts/make-icon.sh <Tweak>/icon.svg`. It writes `icon.png` and adds the rounded corners,
+   gloss and bevel, so leave those out of the SVG.
+3. Look at the PNG, also at 29 pixels. The object must still be easy to recognize.
+4. Commit both files. `HelloSix/icon.svg` is an example.
+
+- Don't use flat or iOS 7 style art, thin lines, emoji, another tweak's icon or a company's logo.
+- For a settings pane or an app, make the other sizes from the same SVG:
+  `scripts/make-icon.sh <Tweak>/icon.svg 58 <path>/icon@2x.png`. Settings uses 29 and 58. Apps use 57
+  and 114, with `UIPrerenderedIcon` set to true so that iOS doesn't add a second gloss.
 
 ## Connecting a device
 
@@ -31,10 +50,16 @@ The device needs OpenSSH and Cydia Substrate (`mobilesubstrate`) from Cydia.
 The repo is `docs/`, served by GitHub Pages at **http://andrewcolumbus.me/tweaks/**.
 
 1. Raise `Version` in the tweak's `control` file. A published version is never rebuilt.
-2. Run `scripts/build-repo.sh`. It builds and checks new versions, then rewrites the index.
-3. Commit and push. Tag the release, for example `HelloSix-v0.0.1`.
+2. Add the release to `changes` in the tweak's `page.json`, newest first. That file also holds the rest
+   of its page: `tagline`, `how_to`, `features` and `settings`. See `HelloSix/page.json`.
+3. Run `scripts/build-repo.sh <Tweak>`. It builds and checks new versions, then rewrites the index and
+   site. Without a name it builds every tweak in the folder, including unfinished ones.
+4. Commit and push. Tag the release, for example `HelloSix-v0.0.1`.
 
-- Never edit `Packages*`, `Release` or `index.html` by hand. `scripts/build_index.py` writes them.
+- Never edit `Packages*`, `Release`, `index.html`, `pkg/` or `assets/icons/` by hand.
+  `scripts/build_index.py` writes them. The site's look is in `docs/assets/site.css`, and its own icons
+  come from `artwork/`.
+- Pages must work in Safari on iOS 6: no flexbox, grid, CSS variables or scripts.
 - Give out the `http://` address, and leave "Enforce HTTPS" off for this repo and for
   `andrewcolumbus.github.io`, which owns the domain. iOS 6 doesn't trust GitHub's certificates.
 - GitHub caches files for 10 minutes, so an update can take that long to appear in Cydia.

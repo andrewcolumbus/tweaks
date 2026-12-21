@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Builds every tweak whose version isn't published yet, checks it, adds it to
-# docs/debs and rebuilds the Cydia index. Commit and push docs/ to publish.
+# Builds the tweaks you name, or all of them, if their version isn't published yet. Checks each,
+# adds it to docs/debs and rebuilds the Cydia index and site. Commit and push docs/ to publish.
+# Usage: scripts/build-repo.sh [Tweak...]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 mkdir -p docs/debs
-for control in */control; do
-  tweak="$(dirname "$control")"
+[ $# -gt 0 ] || { set -- */control; set -- "${@%/control}"; }
+for tweak in "$@"; do
+  control="$tweak/control"
+  [ -f "$control" ] || { echo "There is no tweak called $tweak." >&2; exit 2; }
   field() { sed -n "s/^$1: *//p" "$control"; }
   deb="$(field Package)_$(field Version)_$(field Architecture).deb"
 
@@ -15,6 +18,9 @@ for control in */control; do
     echo "$tweak $(field Version) is already in the repo. To release changes, raise Version in $control."
     continue
   fi
+  [ -f "$tweak/icon.png" ] || {
+    echo "$tweak has no artwork. Draw $tweak/icon.svg, then run scripts/make-icon.sh $tweak/icon.svg" >&2
+    exit 1; }
   echo "Building $tweak $(field Version)"
   (cd "$tweak" && gmake clean package FINALPACKAGE=1)
   scripts/check-ios6.sh "$tweak/packages/$deb"

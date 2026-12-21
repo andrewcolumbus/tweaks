@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 114">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#58d36b"/><stop offset="1" stop-color="#0b8f2f"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe9e1"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#27ad48"/><stop offset="1" stop-color="#08701f"/>
+    </linearGradient>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#003a10" flood-opacity=".55"/>
+    </filter>
+  </defs>
+  <rect width="114" height="114" fill="url(#bg)"/>
+  <path filter="url(#drop)" fill="url(#paper)" d="M57 20c23 0 40 14 40 33S80 86 57 86c-4 0-8-.4-11.600-1.300C40 91 32 95.500 23 96c4.500-4.500 7-10 7.500-16.500C22 73.500 17 64 17 53c0-19 17-33 40-33z"/>
+  <text x="57" y="72" text-anchor="middle" font-family="Helvetica Neue, Helvetica" font-weight="bold" font-size="54" fill="url(#ink)">6</text>
+</svg>
