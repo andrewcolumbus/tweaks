@@ -1,6 +1,6 @@
 #import "DNTileView.h"
 #import "DNCore.h"
-#import "DNIcons.h"
+#import "DNGlyphs.h"
 #import "DNSystem.h"
 
 static const NSTimeInterval kConfirmSeconds = 3;
@@ -23,6 +23,8 @@ static const NSTimeInterval kConfirmSeconds = 3;
 		_label.textAlignment = NSTextAlignmentCenter;
 		_label.adjustsFontSizeToFitWidth = YES;
 		_label.minimumScaleFactor = 0.7;
+		_label.shadowColor = [UIColor colorWithWhite:0 alpha:0.8];
+		_label.shadowOffset = CGSizeMake(0, -1);
 		[self addSubview:_label];
 
 		[self addTarget:self action:@selector(tapped) forControlEvents:UIControlEventTouchUpInside];
@@ -39,7 +41,7 @@ static const NSTimeInterval kConfirmSeconds = 3;
 
 - (void)layoutSubviews {
 	[super layoutSubviews];
-	_label.frame = CGRectMake(2, 48, self.bounds.size.width - 4, 13);
+	_label.frame = CGRectMake(3, 37, self.bounds.size.width - 6, 13);
 }
 
 - (void)refresh {
@@ -83,18 +85,20 @@ static const NSTimeInterval kConfirmSeconds = 3;
 }
 
 - (void)drawRect:(CGRect)rect {
-	CGRect button = CGRectMake(floorf((self.bounds.size.width - 46) / 2), 6, 46, 38);
-	UIColor *fill = [UIColor colorWithWhite:1 alpha:0.1];
-	if (_armed) fill = [UIColor colorWithRed:0.80 green:0.18 blue:0.14 alpha:1];
-	else if (_on) fill = [UIColor colorWithRed:0.93 green:0.56 blue:0.10 alpha:1];
-	[fill setFill];
-	[[UIBezierPath bezierPathWithRoundedRect:button cornerRadius:9] fill];
-	if (self.highlighted) {
-		[[UIColor colorWithWhite:0 alpha:0.35] setFill];
-		[[UIBezierPath bezierPathWithRoundedRect:button cornerRadius:9] fill];
+	CGSize size = self.bounds.size;
+	if (_on || _armed || self.highlighted) { // the pale box behind a tab bar's selected item
+		[[UIColor colorWithWhite:1 alpha:self.highlighted ? 0.22 : 0.10] setFill];
+		[[UIBezierPath bezierPathWithRoundedRect:CGRectMake(3, 3, size.width - 6, size.height - 6) cornerRadius:4] fill];
 	}
-	[[UIColor colorWithWhite:(_on || _armed) ? 1 : 0.75 alpha:1] set];
-	DNDrawIcon(_tileID, UIGraphicsGetCurrentContext(), CGRectInset(button, 11, 7));
+	if (self.showsDivider) { // a groove: dark, then light
+		CGFloat pixel = 1 / [UIScreen mainScreen].scale;
+		[[UIColor colorWithWhite:0 alpha:0.55] setFill];
+		UIRectFillUsingBlendMode(CGRectMake(size.width - 2 * pixel, 5, pixel, size.height - 10), kCGBlendModeNormal);
+		[[UIColor colorWithWhite:1 alpha:0.16] setFill];
+		UIRectFillUsingBlendMode(CGRectMake(size.width - pixel, 5, pixel, size.height - 10), kCGBlendModeNormal);
+	}
+	UIImage *glyph = DNTileGlyph(_tileID, _armed ? DNGlyphWarning : _on ? DNGlyphOn : DNGlyphOff);
+	[glyph drawAtPoint:CGPointMake(roundf((size.width - glyph.size.width) / 2), roundf(22 - glyph.size.height / 2))];
 }
 
 @end

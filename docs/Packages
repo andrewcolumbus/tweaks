@@ -124,6 +124,24 @@ MD5sum: 902b5a5422a50db5ab6c9743ef1c675e
 SHA1: 91d0f2d6601510a96c7d31f016b7d91f434bc40b
 SHA256: d457e2bceaee03964641452593eb03d372038a856d50426ed0eb23829b1bbef9
 
+Package: com.andrewcolumbus.deeznotifications
+Name: DeezNotifications
+Description: Switches and a brightness slider in Notification Center.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0), preferenceloader
+Architecture: iphoneos-arm
+Version: 1.1
+Installed-Size: 200
+Icon: file:///Library/Application%20Support/DeezNotifications/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.deeznotifications/depiction.html
+Filename: debs/com.andrewcolumbus.deeznotifications_1.1_iphoneos-arm.deb
+Size: 62392
+MD5sum: 7f47e9994af064b078edad160f5c8a29
+SHA1: d68ccc40f44e2aad44778e900501769ccb841203
+SHA256: c9ccbff6028d90a0d7953fe7a0f1640a29a4fb2d2f370550e78d73fc5be4e0ac
+
 Package: com.andrewcolumbus.hellosix
 Name: HelloSix
 Description: Shows an alert when SpringBoard starts.

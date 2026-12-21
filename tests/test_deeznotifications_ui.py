@@ -21,12 +21,13 @@ class DeezNotificationsUITest(unittest.TestCase):
             binary = Path(tmp) / "ui"
             # DNSystem.m is left out: the test supplies a fake device in its place.
             sources = [TWEAK / name for name in (
-                "DeezNotificationsController.m", "DNTileView.m", "DNCore.m", "DNIcons.m",
+                "DeezNotificationsController.m", "DNTileView.m", "DNCore.m", "DNGlyphs.m", "DNIcons.m",
                 "Prefs/DeezNotificationsPrefsController.m")]
             subprocess.run(
                 ["xcrun", "--sdk", "macosx", "clang", "-target", f"{os.uname().machine}-apple-ios15.0-macabi",
                  "-isystem", UIKIT / "usr/include", "-iframework", UIKIT / "System/Library/Frameworks",
                  "-fobjc-arc", "-w", f'-DDN_PREFERENCES_PATH=@"{tmp}/preferences.plist"',
+                 f'-DDN_SYSTEM_ROOT=@"{tmp}/system"',
                  "-I", TWEAK, "-I", HEADERS, *sources, ROOT / "tests/deeznotifications_ui_test.m",
                  "-framework", "UIKit", "-framework", "Foundation", "-framework", "CoreGraphics",
                  "-framework", "QuartzCore", "-o", binary],

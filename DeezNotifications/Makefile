@@ -8,7 +8,7 @@ BUNDLE_NAME = DeezNotifications DeezNotificationsPrefs
 TWEAK_NAME = DeezNotificationsLoader
 
 # The widget. iOS 6 only loads widgets from this folder.
-DeezNotifications_FILES = DeezNotificationsController.m DNCore.m DNIcons.m DNSystem.m DNTileView.m
+DeezNotifications_FILES = DeezNotificationsController.m DNCore.m DNGlyphs.m DNIcons.m DNSystem.m DNTileView.m
 DeezNotifications_CFLAGS = -fobjc-arc
 DeezNotifications_FRAMEWORKS = UIKit CoreGraphics QuartzCore AVFoundation CoreLocation
 DeezNotifications_INSTALL_PATH = /System/Library/WeeAppPlugins

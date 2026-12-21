@@ -10,11 +10,13 @@
     "Wi-Fi, Bluetooth, Airplane, Data, Location, Rotation Lock, Mute and Flashlight.",
     "Respring, Reboot and Power Off, which need a second tap.",
     "A brightness slider that you can turn off.",
+    "Uses the glyphs already in iOS 6, so it looks like part of the system.",
     "Tiles show the real state, even when it changes somewhere else.",
     "Tiles that your device can't use stay hidden."
   ],
   "settings": "Settings › DeezNotifications",
   "changes": [
+    {"version": "1.1", "date": "2026-12-21", "notes": ["New look that matches iOS 6, with glyphs, a panel and a metal slider from iOS itself."]},
     {"version": "1.0.1", "date": "2026-12-21", "notes": ["Fixed: nothing showed in Notification Center after installing. It now turns itself on, and Cydia restarts SpringBoard."]},
     {"version": "1.0", "date": "2026-12-21", "notes": ["First release."]}
   ]

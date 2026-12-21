@@ -34,6 +34,8 @@ class DeezNotificationsPackageTest(unittest.TestCase):
                 files = {m.name.lstrip("./") for m in tar if m.isfile()}
             hooks = "Library/MobileSubstrate/DynamicLibraries/DeezNotificationsLoader"
             self.assertLessEqual({f"{hooks}.dylib", f"{hooks}.plist"}, files)
+            # Glyphs load from iOS while it runs. Apple's images must never end up in the package.
+            self.assertEqual({Path(f).name for f in files if f.endswith((".png", ".artwork"))}, {"icon.png", "icon@2x.png"})
             self.assertIn("mobilesubstrate", build_index.fields(build_index.read_control(deb))["Depends"])
 
             with tarfile.open(fileobj=io.BytesIO(members["control.tar.gz"])) as tar:

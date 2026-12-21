@@ -4,6 +4,8 @@
 #import <UIKit/UIKit.h>
 #import <objc/message.h>
 #import "DNCore.h"
+#import "DNFolders.h"
+#import "DNGlyphs.h"
 #import "DNSystem.h"
 
 static int failures = 0;
@@ -42,6 +44,36 @@ static UIView *Find(UIView *view, NSString *label) {
 }
 static void Tap(UIView *tile) { ((void (*)(id, SEL))objc_msgSend)(tile, NSSelectorFromString(@"tapped")); }
 
+// Writes a 40 by 40 pixel test image: a square of one color on a clear background.
+static void WriteSquare(NSString *folder, NSString *file, CGRect square, UIColor *color) {
+	folder = [DN_SYSTEM_ROOT stringByAppendingString:folder];
+	[[NSFileManager defaultManager] createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:NULL];
+	UIGraphicsBeginImageContextWithOptions(CGSizeMake(40, 40), NO, 1);
+	[color setFill];
+	UIRectFill(square);
+	[UIImagePNGRepresentation(UIGraphicsGetImageFromCurrentImageContext())
+	    writeToFile:[folder stringByAppendingPathComponent:file] atomically:YES];
+	UIGraphicsEndImageContext();
+}
+
+static void TestGlyphs(void) {
+	// With no system files at all, every tile still gets a drawn glyph in every state.
+	for (NSString *tileID in DNAllTileIDs()) {
+		for (int state = DNGlyphOff; state <= DNGlyphWarning; state++) {
+			UIImage *glyph = DNTileGlyph(tileID, state);
+			CHECK(glyph.size.width > 8 && glyph.size.height > 8);
+		}
+	}
+	CHECK(DNSystemImage(DN_SETTINGS, @"MoreBright") == nil);
+	CHECK(DNSystemTemplate(DN_SETTINGS, @"MoreBright", [UIColor redColor]) == nil);
+
+	// A system glyph is used at its real size, without the empty space around it.
+	WriteSquare(DN_SETTINGS, @"MoreBright@2x.png", CGRectMake(10, 6, 20, 30), [UIColor colorWithWhite:0.5 alpha:1]);
+	UIImage *glyph = DNSystemTemplate(DN_SETTINGS, @"MoreBright", [UIColor redColor]);
+	CHECK(DNSystemImage(DN_SETTINGS, @"MoreBright").scale == 2);
+	CHECK(CGSizeEqualToSize(glyph.size, CGSizeMake(10, 15)));
+}
+
 int main(void) {
 	@autoreleasepool {
 		on = [NSMutableSet setWithObject:@"wifi"];
@@ -49,6 +81,7 @@ int main(void) {
 		[supported removeObject:@"data"];
 		actions = [NSMutableArray array];
 
+		TestGlyphs();
 		id<Widget> widget = [NSClassFromString(@"DeezNotificationsController") new];
 		UIView *view = [widget view];
 		CHECK([Find(view, @"Wi-Fi").accessibilityValue isEqual:@"On"]);
