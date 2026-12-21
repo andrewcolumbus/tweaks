@@ -15,3 +15,39 @@ Size: 3060
 MD5sum: dd8daa28e43bb5e68521f28617878e52
 SHA1: 5bdfa59e009402a83857d9581d6026e156483267
 SHA256: 076612bfafe706f965c0d1a01bea9421ece5842f3fb07615343e1e9f242da6ed
+
+Package: com.andrewcolumbus.slimbanners
+Name: SlimBanners
+Description: Shrinks notification banners to one line that covers only the status bar.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Icon: file:///Library/Application%20Support/SlimBanners/icon.png
+Architecture: iphoneos-arm
+Version: 0.1.0
+Installed-Size: 56
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.slimbanners/depiction.html
+Filename: debs/com.andrewcolumbus.slimbanners_0.1.0_iphoneos-arm.deb
+Size: 18128
+MD5sum: e948b03d61d4ce433cfbc61750612d66
+SHA1: 9ae9e61a7efb6240e6b645ec5214b2add0091515
+SHA256: 50d09f7d41823703f22ac4d23388b647dd416e454c01425aa43145b472af42d1
+
+Package: com.andrewcolumbus.swipeback
+Name: SwipeBack
+Description: Swipe from the left edge to go back, as in iOS 7.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Icon: file:///Library/Application%20Support/SwipeBack/icon.png
+Architecture: iphoneos-arm
+Version: 0.1.0
+Installed-Size: 56
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.swipeback/depiction.html
+Filename: debs/com.andrewcolumbus.swipeback_0.1.0_iphoneos-arm.deb
+Size: 22328
+MD5sum: b8efab95230a43ff894e5858e096fbf9
+SHA1: 97b1feb5eaaa7593a09b2649b892a18e2588b0e0
+SHA256: 54fc9f36818c3b05dd7bc5840ed26a73ca420bff8a0bc82b892bc07d5421167e

@@ -1,0 +1,14 @@
+{
+  "how_to": [
+    "Install it, then let SpringBoard restart.",
+    "There is nothing to set up. The next banner fits in the status bar."
+  ],
+  "features": [
+    "Banners cover only the status bar, so the app underneath stays in view.",
+    "The icon, title and message share one line. Long messages are cut short.",
+    "Picture previews are left out, because they don't fit."
+  ],
+  "changes": [
+    {"version": "0.1.0", "date": "2026-12-21", "notes": ["First release."]}
+  ]
+}

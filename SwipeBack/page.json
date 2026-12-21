@@ -1,0 +1,15 @@
+{
+  "how_to": [
+    "Install it, then close and reopen your apps.",
+    "Swipe right from the left edge of the screen to go back.",
+    "Let go early, or swipe back to the left, to stay where you are."
+  ],
+  "features": [
+    "The previous screen shows underneath as you swipe.",
+    "Works in apps that use the standard navigation bar.",
+    "Stays off when an app hides or replaces its back button."
+  ],
+  "changes": [
+    {"version": "0.1.0", "date": "2026-12-21", "notes": ["First release."]}
+  ]
+}

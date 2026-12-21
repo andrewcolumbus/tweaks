@@ -2,3 +2,6 @@
 packages/
 __pycache__/
 .DS_Store
+# Apple firmware: large, and not ours to publish
+*.ipsw
+*.ipsw.part
