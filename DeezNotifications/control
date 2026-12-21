@@ -1,6 +1,6 @@
 Package: com.andrewcolumbus.deeznotifications
 Name: DeezNotifications
-Version: 1.1
+Version: 1.1.1
 Architecture: iphoneos-arm
 Description: Switches and a brightness slider in Notification Center.
 Maintainer: Andrew Columbus

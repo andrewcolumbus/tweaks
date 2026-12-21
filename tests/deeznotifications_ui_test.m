@@ -6,6 +6,7 @@
 #import "DNCore.h"
 #import "DNFolders.h"
 #import "DNGlyphs.h"
+#import "DNIcons.h"
 #import "DNSystem.h"
 
 static int failures = 0;
@@ -56,6 +57,28 @@ static void WriteSquare(NSString *folder, NSString *file, CGRect square, UIColor
 	UIGraphicsEndImageContext();
 }
 
+// Whether an icon has ink at a point on its 24 by 24 grid.
+static BOOL Inked(NSString *tileID, CGFloat x, CGFloat y) {
+	unsigned char pixel[4] = { 0 };
+	CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+	CGContextRef context = CGBitmapContextCreate(pixel, 1, 1, 8, 4, rgb, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+	CGColorSpaceRelease(rgb);
+	CGContextTranslateCTM(context, 0, 1); // iOS counts down from the top
+	CGContextScaleCTM(context, 1, -1);
+	CGContextSetRGBStrokeColor(context, 1, 1, 1, 1);
+	DNDrawIcon(tileID, context, CGRectMake(0.5 - x, 0.5 - y, 24, 24));
+	CGContextRelease(context);
+	return pixel[3] > 127;
+}
+
+// The usual power symbol: a ring that is open at the top, with a line through the opening.
+static void TestPowerSymbol(void) {
+	CHECK(Inked(@"poweroff", 12, 4) && Inked(@"poweroff", 12, 10)); // the line
+	CHECK(Inked(@"poweroff", 3.5, 13) && Inked(@"poweroff", 20.5, 13) && Inked(@"poweroff", 12, 21.5)); // the ring
+	CHECK(!Inked(@"poweroff", 9, 5) && !Inked(@"poweroff", 15, 5)); // the opening
+	CHECK(!Inked(@"poweroff", 12, 16)); // empty below the line
+}
+
 static void TestGlyphs(void) {
 	// With no system files at all, every tile still gets a drawn glyph in every state.
 	for (NSString *tileID in DNAllTileIDs()) {
@@ -81,6 +104,7 @@ int main(void) {
 		[supported removeObject:@"data"];
 		actions = [NSMutableArray array];
 
+		TestPowerSymbol();
 		TestGlyphs();
 		id<Widget> widget = [NSClassFromString(@"DeezNotificationsController") new];
 		UIView *view = [widget view];

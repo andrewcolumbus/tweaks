@@ -132,6 +132,24 @@ Author: Andrew Columbus
 Section: Tweaks
 Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0), preferenceloader
 Architecture: iphoneos-arm
+Version: 1.1.1
+Installed-Size: 200
+Icon: file:///Library/Application%20Support/DeezNotifications/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.deeznotifications/depiction.html
+Filename: debs/com.andrewcolumbus.deeznotifications_1.1.1_iphoneos-arm.deb
+Size: 62404
+MD5sum: 7ce111477b2dd04740612cfaa58e2828
+SHA1: ea0d1faf95ea3875b95a69e90c6849f2c488c3a8
+SHA256: 21ec0dea85343637959f156aaa002329b76429ace8f60fa683ae656650be0ec0
+
+Package: com.andrewcolumbus.deeznotifications
+Name: DeezNotifications
+Description: Switches and a brightness slider in Notification Center.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0), preferenceloader
+Architecture: iphoneos-arm
 Version: 1.1
 Installed-Size: 200
 Icon: file:///Library/Application%20Support/DeezNotifications/icon.png

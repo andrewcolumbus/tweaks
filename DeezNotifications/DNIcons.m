@@ -71,11 +71,10 @@ void DNDrawIcon(NSString *tileID, CGContextRef c, CGRect rect) {
 	} else if ([tileID isEqual:@"reboot"]) { // a circular arrow
 		Arc(c, 12, 12.5, 8, 20, 320);
 		PATH(NO, 19.5, 2.5, 18.5, 7.5, 13.5, 6.5);
-	} else if ([tileID isEqual:@"poweroff"]) { // a plug
-		PATH(YES, 6, 9, 18, 9, 18, 13, 15, 16.5, 9, 16.5, 6, 13);
-		PATH(NO, 9, 9, 9, 3);
-		PATH(NO, 15, 9, 15, 3);
-		PATH(NO, 12, 16.5, 12, 22);
+	} else if ([tileID isEqual:@"poweroff"]) { // the power symbol: an open ring and a line
+		CGContextSetLineWidth(c, 2.6);
+		Arc(c, 12, 13, 8.5, -50, 230);
+		PATH(NO, 12, 2.5, 12, 11.5);
 	}
 	CGContextStrokePath(c);
 	CGContextRestoreGState(c);
