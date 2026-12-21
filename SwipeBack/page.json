@@ -10,6 +10,6 @@
     "Stays off when an app hides or replaces its back button."
   ],
   "changes": [
-    {"version": "0.1.0", "date": "2026-12-21", "notes": ["First release."]}
+    {"version": "1.0", "date": "2026-12-21", "notes": ["First release."]}
   ]
 }

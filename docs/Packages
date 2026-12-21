@@ -6,15 +6,15 @@ Author: Andrew Columbus
 Section: Tweaks
 Depends: mobilesubstrate, firmware (>= 6.0)
 Architecture: iphoneos-arm
-Version: 0.0.1
-Installed-Size: 40
-Icon: http://andrewcolumbus.me/tweaks/assets/icons/com.andrewcolumbus.hellosix.png
+Version: 1.0
+Installed-Size: 56
+Icon: file:///Library/Application%20Support/HelloSix/icon.png
 Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.hellosix/depiction.html
-Filename: debs/com.andrewcolumbus.hellosix_0.0.1_iphoneos-arm.deb
-Size: 3060
-MD5sum: dd8daa28e43bb5e68521f28617878e52
-SHA1: 5bdfa59e009402a83857d9581d6026e156483267
-SHA256: 076612bfafe706f965c0d1a01bea9421ece5842f3fb07615343e1e9f242da6ed
+Filename: debs/com.andrewcolumbus.hellosix_1.0_iphoneos-arm.deb
+Size: 17266
+MD5sum: 1191d913a037557ec56d36c2bf5e75cb
+SHA1: f0245403fee1fe21aca6650b9a32c679d217012c
+SHA256: 596e6c5592aaf0cbb7329c132793c6e90ed764af99ef7f4b0650b0f80b42ced7
 
 Package: com.andrewcolumbus.slimbanners
 Name: SlimBanners
@@ -23,16 +23,16 @@ Maintainer: Andrew Columbus
 Author: Andrew Columbus
 Section: Tweaks
 Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
-Icon: file:///Library/Application%20Support/SlimBanners/icon.png
 Architecture: iphoneos-arm
-Version: 0.1.0
-Installed-Size: 56
+Version: 1.0
+Installed-Size: 52
+Icon: file:///Library/Application%20Support/SlimBanners/icon.png
 Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.slimbanners/depiction.html
-Filename: debs/com.andrewcolumbus.slimbanners_0.1.0_iphoneos-arm.deb
-Size: 18128
-MD5sum: e948b03d61d4ce433cfbc61750612d66
-SHA1: 9ae9e61a7efb6240e6b645ec5214b2add0091515
-SHA256: 50d09f7d41823703f22ac4d23388b647dd416e454c01425aa43145b472af42d1
+Filename: debs/com.andrewcolumbus.slimbanners_1.0_iphoneos-arm.deb
+Size: 16896
+MD5sum: b69910e05dbf9a19098d0649dcae837e
+SHA1: 52f5d3f832a56462a40682b5e151338a734dfe13
+SHA256: 1d2bf5c20718f116c726f00b4c3281e17a0e0f4c59592a556da9106b93439ee7
 
 Package: com.andrewcolumbus.swipeback
 Name: SwipeBack
@@ -41,13 +41,13 @@ Maintainer: Andrew Columbus
 Author: Andrew Columbus
 Section: Tweaks
 Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
-Icon: file:///Library/Application%20Support/SwipeBack/icon.png
 Architecture: iphoneos-arm
-Version: 0.1.0
+Version: 1.0
 Installed-Size: 56
+Icon: file:///Library/Application%20Support/SwipeBack/icon.png
 Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.swipeback/depiction.html
-Filename: debs/com.andrewcolumbus.swipeback_0.1.0_iphoneos-arm.deb
+Filename: debs/com.andrewcolumbus.swipeback_1.0_iphoneos-arm.deb
 Size: 22328
-MD5sum: b8efab95230a43ff894e5858e096fbf9
-SHA1: 97b1feb5eaaa7593a09b2649b892a18e2588b0e0
-SHA256: 54fc9f36818c3b05dd7bc5840ed26a73ca420bff8a0bc82b892bc07d5421167e
+MD5sum: 026f6c9e623fd7f88f90247a6ecbc731
+SHA1: 2dc2e3c34b2c087a23746d5f51e3bc5ac8b44a71
+SHA256: 4add35663ff1b267beee92d775eea58ce05a18f16b8250eec8905f413f518736

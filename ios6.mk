@@ -38,3 +38,19 @@ THEOS_PLATFORM_DEB_COMPRESSION_TYPE := gzip
 
 # Device settings live in ssh_config, which also turns on the old SSH algorithms.
 export THEOS_DEVICE_IP ?= -F$(TWEAKS_ROOT)/ssh_config ios6
+
+# Cydia only shows an icon that is a file on the phone, so every package carries its icon.png.
+# Its control file gets a matching Icon line, unless it already has one.
+IOS6_NAME = $(notdir $(THEOS_PROJECT_DIR))
+IOS6_ICON_DIR = $(THEOS_STAGING_DIR)/Library/Application Support/$(IOS6_NAME)
+IOS6_ICON_LINE = Icon: file:///Library/Application%20Support/$(IOS6_NAME)/icon.png
+IOS6_CONTROL = $(THEOS_STAGING_DIR)/DEBIAN/control
+
+# The rules below come before Theos's own, and make would otherwise run the first one by default.
+.DEFAULT_GOAL := all
+
+after-stage::
+	$(ECHO_NOTHING)[ ! -f icon.png ] || { mkdir -p "$(IOS6_ICON_DIR)" && cp icon.png "$(IOS6_ICON_DIR)/icon.png"; }$(ECHO_END)
+
+internal-package::
+	$(ECHO_NOTHING)[ ! -f icon.png ] || grep -q '^Icon:' "$(IOS6_CONTROL)" || echo "$(IOS6_ICON_LINE)" >> "$(IOS6_CONTROL)"$(ECHO_END)

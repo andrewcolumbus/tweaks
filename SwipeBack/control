@@ -1,10 +1,9 @@
 Package: com.andrewcolumbus.swipeback
 Name: SwipeBack
-Version: 0.1.0
+Version: 1.0
 Architecture: iphoneos-arm
 Description: Swipe from the left edge to go back, as in iOS 7.
 Maintainer: Andrew Columbus
 Author: Andrew Columbus
 Section: Tweaks
 Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
-Icon: file:///Library/Application%20Support/SwipeBack/icon.png

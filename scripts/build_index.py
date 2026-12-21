@@ -10,7 +10,7 @@ Each published package needs its artwork, <Tweak>/icon.png, from scripts/make-ic
    "how_to": ["Steps, in order."],
    "features": ["What it does."],
    "settings": "Settings \u203a MyTweak",
-   "changes": [{"version": "0.1.0", "date": "2026-12-21", "notes": ["First release."]}]}
+   "changes": [{"version": "1.0", "date": "2026-12-21", "notes": ["First release."]}]}
 """
 
 import bz2

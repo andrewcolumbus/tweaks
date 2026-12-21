@@ -1,6 +1,6 @@
 Package: com.andrewcolumbus.hellosix
 Name: HelloSix
-Version: 0.0.1
+Version: 1.0
 Architecture: iphoneos-arm
 Description: Shows an alert when SpringBoard starts.
 Maintainer: Andrew Columbus

@@ -11,6 +11,9 @@ for tweak in "$@"; do
   control="$tweak/control"
   [ -f "$control" ] || { echo "There is no tweak called $tweak." >&2; exit 2; }
   field() { sed -n "s/^$1: *//p" "$control"; }
+  [[ "$(field Version)" =~ ^[1-9] ]] || {
+    echo "$tweak is version $(field Version), but versions here start at 1.0. Change it in $control." >&2
+    exit 1; }
   deb="$(field Package)_$(field Version)_$(field Architecture).deb"
 
   # A published version never changes: Cydia won't offer an update without a new number.

@@ -30,6 +30,9 @@ Run `check-ios6.sh` before installing. A clean build does not prove that a binar
 3. Look at the PNG, also at 29 pixels. The object must still be easy to recognize.
 4. Commit both files. `HelloSix/icon.svg` is an example.
 
+`ios6.mk` puts `icon.png` in the package and adds the `Icon` line to its control file. Cydia only shows
+icons that are files on the phone, so a tweak's icon appears in its lists once it is installed.
+
 - Don't use flat or iOS 7 style art, thin lines, emoji, another tweak's icon or a company's logo.
 - For a settings pane or an app, make the other sizes from the same SVG:
   `scripts/make-icon.sh <Tweak>/icon.svg 58 <path>/icon@2x.png`. Settings uses 29 and 58. Apps use 57
@@ -49,12 +52,13 @@ The device needs OpenSSH and Cydia Substrate (`mobilesubstrate`) from Cydia.
 
 The repo is `docs/`, served by GitHub Pages at **http://andrewcolumbus.me/tweaks/**.
 
-1. Raise `Version` in the tweak's `control` file. A published version is never rebuilt.
+1. Raise `Version` in the tweak's `control` file. A published version is never rebuilt. **Every tweak and
+   app starts at 1.0** (rule, 2026-12-21), and `build-repo.sh` refuses anything lower.
 2. Add the release to `changes` in the tweak's `page.json`, newest first. That file also holds the rest
    of its page: `tagline`, `how_to`, `features` and `settings`. See `HelloSix/page.json`.
 3. Run `scripts/build-repo.sh <Tweak>`. It builds and checks new versions, then rewrites the index and
    site. Without a name it builds every tweak in the folder, including unfinished ones.
-4. Commit and push. Tag the release, for example `HelloSix-v0.0.1`.
+4. Commit and push. Tag the release, for example `HelloSix-v1.0`.
 
 - Never edit `Packages*`, `Release`, `index.html`, `pkg/` or `assets/icons/` by hand.
   `scripts/build_index.py` writes them. The site's look is in `docs/assets/site.css`, and its own icons
