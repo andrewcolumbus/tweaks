@@ -25,7 +25,7 @@
 		[_body addSubview:_frame];
 
 		_preview = [[UIImageView alloc] init];
-		_preview.backgroundColor = [UIColor colorWithRed:0.29 green:0.22 blue:0.17 alpha:1];
+		_preview.backgroundColor = [UIColor colorWithWhite:0.24 alpha:1];
 		_preview.contentMode = UIViewContentModeScaleAspectFill;
 		_preview.clipsToBounds = YES;
 		[_frame addSubview:_preview];
@@ -92,12 +92,12 @@
 	float dy = [pan translationInView:self].y, height = _preview.bounds.size.height;
 
 	if (pan.state == UIGestureRecognizerStateChanged) {
-		_body.transform = CGAffineTransformMakeTranslation(0, SXDragOffset(dy));
+		_body.transform = CGAffineTransformMakeTranslation(0, dy);
 		_body.alpha = SXDragAlpha(dy, height);
 	} else if (pan.state == UIGestureRecognizerStateEnded && SXShouldClose(dy, [pan velocityInView:self].y, height)) {
 		self.userInteractionEnabled = NO;
 		[UIView animateWithDuration:0.18 animations:^{
-			_body.transform = CGAffineTransformMakeTranslation(0, height * 1.2f);
+			_body.transform = CGAffineTransformMakeTranslation(0, copysignf(height * 1.2f, dy));
 			_body.alpha = 0;
 		} completion:^(BOOL finished) {
 			[self.delegate cardSwipedAway:self];

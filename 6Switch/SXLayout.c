@@ -37,16 +37,14 @@ float SXSnapOffset(float start, float target, float velocity, float pageWidth, f
 	return clamp(page, 0, SX_APPS_PAGE) * pageWidth;
 }
 
-float SXDragOffset(float dy) {
-	return dy > 0 ? dy : dy * 0.25f; // pushing up does nothing, so it resists
-}
-
 float SXDragAlpha(float dy, float cardHeight) {
-	return dy > 0 ? 1 - 0.7f * clamp(dy / cardHeight, 0, 1) : 1;
+	return 1 - 0.7f * clamp(fabsf(dy) / cardHeight, 0, 1);
 }
 
 bool SXShouldClose(float dy, float velocity, float cardHeight) {
-	bool farEnough = dy > 0.35f * cardHeight;
-	bool flicked = velocity > 600 && dy > 12;
-	return (farEnough && velocity > -200) || flicked; // moving back up cancels
+	float distance = fabsf(dy);
+	float outward = dy < 0 ? -velocity : velocity; // below zero when the finger is on its way back
+	bool farEnough = distance > 0.35f * cardHeight;
+	bool flicked = outward > 600 && distance > 12;
+	return (farEnough && outward > -200) || flicked;
 }

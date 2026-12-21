@@ -3,7 +3,7 @@
   "how_to": [
     "Install it, then let SpringBoard restart.",
     "Press the Home button twice.",
-    "Tap a card to open that app, or swipe it down to quit it.",
+    "Tap a card to open that app, or swipe it up or down to quit it.",
     "Touch and hold a card to quit every app.",
     "Swipe right for music. Swipe right again for switches and brightness."
   ],
@@ -13,9 +13,13 @@
     "Turns Wi-Fi, Bluetooth, Airplane Mode and Rotation Lock on and off.",
     "Keeps the screenshots on your phone, and deletes each one when you quit its app.",
     "Asks before it quits an app that is playing audio.",
-    "Made of leather, brass and glass, like iOS 6 should be."
+    "Keeps the stock switcher's background, with steel and glass controls."
   ],
   "changes": [
+    {"version": "1.2", "date": "2026-12-21", "notes": [
+      "Swipe a card up to quit its app. Swiping down still works.",
+      "The stock switcher's background is back, with steel controls to match."
+    ]},
     {"version": "1.1", "date": "2026-12-21", "notes": [
       "New look in leather and brass.",
       "Cards show real screenshots of your apps, never launch images.",

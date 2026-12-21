@@ -76,6 +76,7 @@ static void Wait(NSTimeInterval seconds) {
 }
 static void Save(UIView *view, const char *folder, NSString *name) {
 	if (!folder) return;
+	view = view.superview; // with the background behind it
 	UIGraphicsBeginImageContextWithOptions(view.bounds.size, YES, 2);
 	[view.layer renderInContext:UIGraphicsGetCurrentContext()];
 	NSData *png = UIImagePNGRepresentation(UIGraphicsGetImageFromCurrentImageContext());
@@ -135,6 +136,31 @@ static void CheckShots(void) {
 	CHECK(![[NSFileManager defaultManager] fileExistsAtPath:path]);
 }
 
+@interface Finger : UIPanGestureRecognizer
+@property (nonatomic) CGPoint moved, speed;
+@property (nonatomic) UIGestureRecognizerState phase;
+@end
+@implementation Finger
+- (CGPoint)translationInView:(UIView *)view { return self.moved; }
+- (CGPoint)velocityInView:(UIView *)view { return self.speed; }
+- (UIGestureRecognizerState)state { return self.phase; }
+@end
+
+// Drags a card, lets go, and returns how far its picture ended up from where it began.
+static CGFloat Swipe(SXCard *card, CGFloat dy, CGFloat speed) {
+	Finger *finger = [[Finger alloc] init];
+	finger.moved = CGPointMake(0, dy);
+	finger.speed = CGPointMake(0, speed);
+	SEL panned = NSSelectorFromString(@"panned:");
+	void (*send)(id, SEL, id) = (void (*)(id, SEL, id))[card methodForSelector:panned];
+	finger.phase = UIGestureRecognizerStateChanged;
+	send(card, panned, finger);
+	CHECK([card.subviews[0] transform].ty == dy); // it follows the finger both ways
+	finger.phase = UIGestureRecognizerStateEnded;
+	send(card, panned, finger);
+	return [card.subviews[0] transform].ty;
+}
+
 // Every control is inside its page, and none covers another.
 static void CheckPagesFit(UIView *tray) {
 	for (UIView *page in All(tray, [SXPage class])) {
@@ -159,7 +185,23 @@ int main(int argc, char **argv) {
 
 		CheckShots();
 
-		SXTray *tray = [[SXTray alloc] initWithFrame:CGRectMake(0, 0, 320, 238)];
+		// A stock bar whose background is too short and shares a view with the icons.
+		UIView *bar = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 238)];
+		UIView *content = [[UIView alloc] initWithFrame:bar.bounds], *extra = [[UIView alloc] init];
+		UIView *background = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 95)], *icons = [[UIView alloc] init];
+		background.backgroundColor = [UIColor colorWithWhite:0.24 alpha:1];
+		[content addSubview:background];
+		[content addSubview:icons];
+		[bar addSubview:content];
+		SXTray *tray = [[SXTray alloc] initWithFrame:CGRectZero];
+		[tray coverBar:bar background:background];
+		[bar addSubview:extra]; // SpringBoard adds one later
+		[tray coverBar:bar background:background];
+		CHECK(icons.hidden && extra.hidden);
+		CHECK(!content.hidden && !background.hidden && !tray.hidden);
+		CHECK(CGRectEqualToRect(background.frame, bar.bounds) && CGRectEqualToRect(tray.frame, bar.bounds));
+		CHECK(bar.subviews.lastObject == tray);
+		CHECK(CGColorGetAlpha(tray.backgroundColor.CGColor) == 0); // the stock background shows through
 		[tray showApps:@[@"mail", @"a.download", @"notes", @"music", @"maps"]];
 		NSArray *cards = All(tray, [SXCard class]);
 		CHECK([[cards valueForKey:@"identifier"] isEqual:(@[@"mail", @"notes", @"music", @"maps"])]);
@@ -199,6 +241,17 @@ int main(int argc, char **argv) {
 		CHECK([quit isEqual:@[@"mail"]]);
 		CHECK(All(tray, [SXCard class]).count == 2);
 
+		// Swiping up or down quits the app, and the card leaves the way it was thrown.
+		[quit removeAllObjects];
+		[tray showApps:@[@"mail", @"notes", @"music"]];
+		cards = All(tray, [SXCard class]);
+		CHECK(Swipe(cards[0], -20, 0) == 0); // too short, so it goes back
+		CHECK(Swipe(cards[0], -90, -300) < -90);
+		CHECK(Swipe(cards[1], 90, 300) > 90);
+		Wait(0.5);
+		CHECK([[NSSet setWithArray:quit] isEqual:([NSSet setWithObjects:@"mail", @"notes", nil])]);
+		[tray showApps:@[@"notes", @"music"]];
+
 		// Quitting the app that plays audio asks first.
 		UIAlertView *alert = [[UIAlertView alloc] init];
 		alert.tag = 2;
@@ -222,7 +275,8 @@ int main(int argc, char **argv) {
 		[delegate alertView:nil clickedButtonAtIndex:1];
 		CHECK([quit isEqual:@[@"notes"]]);
 
-		tray.frame = CGRectMake(0, 0, 568, 176);
+		bar.frame = CGRectMake(0, 0, 568, 176);
+		[tray coverBar:bar background:background];
 		[tray showApps:@[@"mail", @"notes", @"music", @"maps"]];
 		Wait(0.5);
 		[tray layoutIfNeeded];

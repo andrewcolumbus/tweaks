@@ -42,6 +42,15 @@ int main(void) {
 		CHECK(!LCEraseHands(icon, CGBitmapContextGetData(themed), bytes));
 		CHECK(LargestDifference(icon, themed, clean, 1000) == 0);
 
+		// A theme with a dial in the same place is still a different picture.
+		CGContextRef copy = DrawStandIn(icon, true), original = DrawStandIn(icon, true);
+		CHECK(LCIsSamePicture(icon, CGBitmapContextGetData(original), CGBitmapContextGetData(copy)));
+		CGContextSetRGBFillColor(copy, 0.2, 0.4, 0.8, 1);
+		CGContextFillEllipseInRect(copy, CGRectMake(5, 5, 50, 50));
+		CHECK(!LCIsSamePicture(icon, CGBitmapContextGetData(original), CGBitmapContextGetData(copy)));
+		CGContextRelease(copy);
+		CGContextRelease(original);
+
 		// 4:40 in the afternoon: the minute hand is at the 8, and the hour hand is between 4 and 5.
 		LCDrawHands(icon, painted, (16 * 60 + 40) * 60);
 		CHECK(IsDark(icon, painted, 240, 10) && IsDark(icon, painted, 140, 10));

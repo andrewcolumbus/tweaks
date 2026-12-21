@@ -52,6 +52,24 @@ MD5sum: e5dfffe586d95290057c4dc9c2074029
 SHA1: ff33cdeb1b5cc1a2d112fe271f49c2939db4a58d
 SHA256: b0842ea1dfaf425a73cb01ca9ff71acb804523b3ca5bf1a7b05e72272bf4244a
 
+Package: com.andrewcolumbus.6switch
+Name: 6Switch
+Description: An app switcher with previews, toggles and media controls.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Architecture: iphoneos-arm
+Version: 1.2
+Installed-Size: 92
+Icon: file:///Library/Application%20Support/6Switch/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.6switch/depiction.html
+Filename: debs/com.andrewcolumbus.6switch_1.2_iphoneos-arm.deb
+Size: 45030
+MD5sum: f8d7775834df448c1f2a45a3a082265c
+SHA1: 133aac400837d40b328c60e44674faa4b54b4726
+SHA256: c0dbc93df409b6f47cca85e23ed0d1359542bf849b16a8d0038f955a729ece21
+
 Package: com.andrewcolumbus.dark6
 Name: Dark6
 Description: Dark mode for all of iOS 6, in Dark, OLED Black or Dark Blue.
@@ -141,6 +159,24 @@ Size: 27854
 MD5sum: 97b3dbf7cd9f1430033f0caa2f1de60c
 SHA1: 2a104059dd7d0337aa34361467ee6f89c76f4cca
 SHA256: 5bd01da578af8a1ece44c36ed760c85c5809152fc589e0a6422468afdaea87fe
+
+Package: com.andrewcolumbus.liveclock
+Name: LiveClock
+Description: Makes the Clock icon on the home screen show the real time, with a moving second hand.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 6.0), firmware (<< 7.0)
+Architecture: iphoneos-arm
+Version: 1.1
+Installed-Size: 124
+Icon: file:///Library/Application%20Support/LiveClock/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.liveclock/depiction.html
+Filename: debs/com.andrewcolumbus.liveclock_1.1_iphoneos-arm.deb
+Size: 43386
+MD5sum: 2879287a0bf5b6292bc36f5ba343b0fc
+SHA1: 7775c085ca77bd2c415d4c6c42cbfbbcc415b9c1
+SHA256: 1089da84bf351984e39e9696f652d5698b15e1f2d19c0a842933d227c48fe448
 
 Package: com.andrewcolumbus.slimbanners
 Name: SlimBanners

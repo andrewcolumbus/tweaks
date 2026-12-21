@@ -28,7 +28,6 @@ class LayoutTest(unittest.TestCase):
             ("SXCardX", c_float, [c_int, Metrics]),
             ("SXContentWidth", c_float, [c_int, Metrics]),
             ("SXSnapOffset", c_float, [c_float] * 6),
-            ("SXDragOffset", c_float, [c_float]),
             ("SXDragAlpha", c_float, [c_float, c_float]),
             ("SXShouldClose", c_bool, [c_float, c_float, c_float]),
         ):
@@ -54,19 +53,20 @@ class LayoutTest(unittest.TestCase):
         self.assertGreater(self.c.SXCardX(1, m), self.c.SXCardX(0, m) + m.cardWidth)
         self.assertGreater(self.c.SXContentWidth(3, m), self.c.SXCardX(2, m) + m.cardWidth)
 
-    def test_only_a_downward_swipe_closes(self):
-        self.assertTrue(self.c.SXShouldClose(80, 0, 140), "dragged far enough")
-        self.assertTrue(self.c.SXShouldClose(20, 900, 140), "flicked")
-        self.assertFalse(self.c.SXShouldClose(20, 0, 140), "short drag")
-        self.assertFalse(self.c.SXShouldClose(5, 900, 140), "a twitch")
-        self.assertFalse(self.c.SXShouldClose(80, -500, 140), "changed their mind")
-        self.assertFalse(self.c.SXShouldClose(-120, -900, 140), "pushed up")
+    def test_a_swipe_up_or_down_closes(self):
+        for name, way in (("up", -1), ("down", 1)):
+            with self.subTest(name):
+                self.assertTrue(self.c.SXShouldClose(way * 80, 0, 140), "dragged far enough")
+                self.assertTrue(self.c.SXShouldClose(way * 20, way * 900, 140), "flicked")
+                self.assertFalse(self.c.SXShouldClose(way * 20, 0, 140), "short drag")
+                self.assertFalse(self.c.SXShouldClose(way * 5, way * 900, 140), "a twitch")
+                self.assertFalse(self.c.SXShouldClose(way * 80, way * -500, 140), "changed their mind")
+                self.assertFalse(self.c.SXShouldClose(way * 20, way * -900, 140), "flicked back")
 
-    def test_drag_follows_the_finger_down_and_resists_up(self):
-        self.assertEqual(self.c.SXDragOffset(40), 40)
-        self.assertEqual(self.c.SXDragOffset(-40), -10)
-        self.assertEqual(self.c.SXDragAlpha(-30, 140), 1)
-        self.assertAlmostEqual(self.c.SXDragAlpha(500, 140), 0.3, places=5)
+    def test_card_fades_the_same_way_up_and_down(self):
+        self.assertEqual(self.c.SXDragAlpha(0, 140), 1)
+        self.assertEqual(self.c.SXDragAlpha(-70, 140), self.c.SXDragAlpha(70, 140))
+        self.assertAlmostEqual(self.c.SXDragAlpha(-500, 140), 0.3, places=5)
 
     def snap(self, start, target, velocity=0):
         return self.c.SXSnapOffset(start, target, velocity, 320, 120, 1000)

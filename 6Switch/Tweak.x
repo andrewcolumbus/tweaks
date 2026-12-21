@@ -27,9 +27,7 @@ static UIView *viewIvar(id object, const char *name) {
 - (void)layoutSubviews {
 	%orig;
 	if (tray.superview != self) return;
-	viewIvar(self, "_scrollView").hidden = YES; // the stock icons
-	tray.frame = self.bounds;
-	[self bringSubviewToFront:tray];
+	[tray coverBar:self background:viewIvar(self, "_backgroundView")];
 }
 
 %end
@@ -47,9 +45,7 @@ static UIView *viewIvar(id object, const char *name) {
 	UIView *bar = viewIvar(self, "_bottomBar");
 	if (!bar) return;
 	if (!tray) tray = [[SXTray alloc] initWithFrame:bar.bounds];
-	if (tray.superview != bar) [bar addSubview:tray];
-	tray.frame = bar.bounds;
-	[bar setNeedsLayout];
+	[tray coverBar:bar background:viewIvar(bar, "_backgroundView")];
 	[tray showApps:[self _bundleIdentifiersForViewDisplay]];
 }
 
