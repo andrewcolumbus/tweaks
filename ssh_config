@@ -1,0 +1,18 @@
+# Used only by this project, so the old algorithms stay off for every other host.
+#
+# Over USB (default): run `iproxy 2222:22` in another terminal.
+# Over Wi-Fi: set HostName to the device's IP address and Port to 22.
+Host ios6
+  HostName 127.0.0.1
+  Port 2222
+  User root
+  HostKeyAlgorithms +ssh-rsa
+  PubkeyAcceptedAlgorithms +ssh-rsa
+  KexAlgorithms +diffie-hellman-group-exchange-sha1,diffie-hellman-group14-sha1,diffie-hellman-group1-sha1
+  Ciphers +aes128-cbc,aes256-cbc,3des-cbc
+  MACs +hmac-sha1
+  # A key made for this device: ssh-keygen -t rsa -b 2048 -f ~/.ssh/id_rsa_ios6
+  IdentityFile ~/.ssh/id_rsa_ios6
+  IdentitiesOnly yes
+  # Every device looks like 127.0.0.1 over USB, so keep its host key separate.
+  HostKeyAlias ios6-device

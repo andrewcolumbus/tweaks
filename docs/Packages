@@ -1,0 +1,15 @@
+Package: com.andrewcolumbus.hellosix
+Name: HelloSix
+Description: Shows an alert when SpringBoard starts.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0)
+Architecture: iphoneos-arm
+Version: 0.0.1
+Installed-Size: 40
+Filename: debs/com.andrewcolumbus.hellosix_0.0.1_iphoneos-arm.deb
+Size: 3060
+MD5sum: dd8daa28e43bb5e68521f28617878e52
+SHA1: 5bdfa59e009402a83857d9581d6026e156483267
+SHA256: 076612bfafe706f965c0d1a01bea9421ece5842f3fb07615343e1e9f242da6ed
