@@ -3,21 +3,9 @@
 #import "Clock.h"
 #import "Settings.h"
 
-@interface SBApplication : NSObject
-- (NSString *)path;
-@end
-
 @interface SBIcon : NSObject
 - (NSString *)applicationBundleID;
 - (void)reloadIconImage;
-@end
-
-@interface SBApplicationIcon : SBIcon
-- (SBApplication *)application;
-@end
-
-@interface UIImage (Private)
-- (UIImage *)_applicationIconImageForFormat:(int)format precomposed:(BOOL)precomposed;
 @end
 
 @interface SBIconView : UIView
@@ -70,29 +58,6 @@ static UIImage *CopyWithoutHands(UIImage *image, const LCIcon *icon) {
 	}
 	CGContextRelease(context);
 	return result;
-}
-
-static BOOL IsSamePicture(UIImage *a, UIImage *b, const LCIcon *icon) {
-	if (IconForImage(a) != icon || IconForImage(b) != icon) return NO;
-	CGContextRef first = CreateBitmap(a, icon), second = CreateBitmap(b, icon);
-	BOOL same = first && second && LCIsSamePicture(icon, CGBitmapContextGetData(first), CGBitmapContextGetData(second));
-	CGContextRelease(first);
-	CGContextRelease(second);
-	return same;
-}
-
-// iOS only shows an icon exactly as drawn if its app is in /Applications. Cydia can move that folder to
-// make room, and then the Clock gets the mask and gloss of an App Store icon. If that is what happened,
-// use Apple's own file. A theme's icon doesn't match, so it is left alone.
-static UIImage *FaceUnderGloss(SBApplicationIcon *clock, UIImage *image, const LCIcon *icon, int format) {
-	NSString *path = [[[clock application] path] stringByAppendingPathComponent:@(icon->file)];
-	UIImage *file = path ? [UIImage imageWithContentsOfFile:path] : nil;
-	if (IconForImage(file) != icon) return nil;
-	for (int precomposed = 0; precomposed <= 1; precomposed++) {
-		UIImage *finished = [file _applicationIconImageForFormat:format precomposed:precomposed];
-		if (IsSamePicture(finished, image, icon)) return CopyWithoutHands(file, icon);
-	}
-	return nil;
 }
 
 // Does nothing until the minute changes. The home screen, the dock, folders and the app switcher all
@@ -162,16 +127,16 @@ static double Step(void) {
 %hook SBApplicationIcon
 
 - (UIImage *)generateIconImage:(int)format {
-	// Only the home screen size is drawn live. SpringBoard also asks for small ones, for Spotlight.
 	UIImage *image = %orig;
-	const LCIcon *icon = IsClock((SBIcon *)self) ? IconForImage(image) : NULL;
-	if (!icon) return image;
+	// Only the home screen's format is drawn live. SpringBoard also asks for small ones, for Spotlight.
+	if (format != 2 || !IsClock((SBIcon *)self)) return image;
 	if (!clockIcons) clockIcons = [NSHashTable weakObjectsHashTable];
 	[clockIcons addObject:self];
 	if (!enabled) return image;
 
-	if (icon != faceIcon) {
-		face = CopyWithoutHands(image, icon) ?: FaceUnderGloss(self, image, icon, format);
+	const LCIcon *icon = IconForImage(image);
+	if (!icon || icon != faceIcon) {
+		face = icon ? CopyWithoutHands(image, icon) : nil;
 		faceIcon = face ? icon : NULL;
 		if (!face) NSLog(@"[LiveClock] this isn't Apple's Clock icon, so it stays as it is");
 		Report(face ? LCStatusWorking : LCStatusUnknownIcon);

@@ -2,12 +2,13 @@
 #include <math.h>
 #include <stdlib.h>
 
-// Measured from the icons in iOS 6.1.3 and 6.1.6.
+// Measured from the icons in iOS 6.1. SpringBoard's picture is two points taller than Apple's file,
+// because iOS adds a clear point above and below it.
 static const LCIcon kIcons[] = {
-	{"icon~iphone.png", 59, 60, 1, {29.5, 29.5}, {12.7, 0, 1.8}, {17.5, 0, 1.8}, {21.5, 0, 0.9}, false, 9, 13},
-	{"icon@2x~iphone.png", 118, 120, 2, {29.75, 29}, {12.7, 0, 1.8}, {16.75, 0, 1.8}, {21, 0, 0.45}, false, 19, 27},
-	{"icon~ipad.png", 74, 76, 1, {37, 37}, {18.1, 4.2, 1.6}, {21.3, 4.5, 1.9}, {18.5, 8.5, 1}, true, 0, 0},
-	{"icon@2x~ipad.png", 148, 152, 2, {37, 37}, {18.1, 4.2, 1.6}, {22, 4.5, 1.9}, {18.5, 8.5, 1}, true, 0, 0},
+	{59, 62, 1, {29.5, 30.5}, {12.7, 0, 1.8}, {17.5, 0, 1.8}, {21.5, 0, 0.9}, false, 10, 14},
+	{118, 124, 2, {29.75, 30}, {12.7, 0, 1.8}, {16.75, 0, 1.8}, {21, 0, 0.45}, false, 21, 29},
+	{74, 78, 1, {37, 38}, {18.1, 4.2, 1.6}, {21.3, 4.5, 1.9}, {18.5, 8.5, 1}, true, 0, 0},
+	{148, 156, 2, {37, 38}, {18.1, 4.2, 1.6}, {22, 4.5, 1.9}, {18.5, 8.5, 1}, true, 0, 0},
 };
 
 static const CGFloat kHubRadius = 3, kDiscRadius = 2, kShadowDrop = 1.5;
@@ -146,13 +147,6 @@ bool LCEraseHands(const LCIcon *icon, uint8_t *pixels, size_t bytesPerRow) {
 	}
 	free(painted);
 	return true;
-}
-
-bool LCIsSamePicture(const LCIcon *icon, const uint8_t *a, const uint8_t *b) {
-	int bytes = icon->width * icon->height * 4;
-	long difference = 0;
-	for (int i = 0; i < bytes; i++) difference += abs(a[i] - b[i]);
-	return difference < 4L * bytes;
 }
 
 #pragma mark - Drawing

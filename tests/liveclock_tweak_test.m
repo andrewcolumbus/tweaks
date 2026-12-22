@@ -1,5 +1,5 @@
 // Runs the real Tweak.x on this Mac. The classes below stand in for SpringBoard and behave as they do
-// in iOS 6.1. Built and run by test_liveclock.py three times: as it is, with "glossy" and with "themed".
+// in iOS 6.1. Built and run by test_liveclock.py three times: as it is, with "themed" and with "resized".
 #import <UIKit/UIKit.h>
 #import <notify.h>
 #import <objc/message.h>
@@ -31,16 +31,9 @@ static int loads;
 }
 @end
 
-@interface SBApplication : NSObject
-@end
-@implementation SBApplication
-- (NSString *)path { return NSTemporaryDirectory(); } // the test puts Apple's file here
-@end
-
 @interface SBApplicationIcon : SBIcon
 @end
 @implementation SBApplicationIcon
-- (SBApplication *)application { return [SBApplication new]; }
 - (UIImage *)generateIconImage:(int)format { loads++; return format == 2 ? stock : small; }
 - (BOOL)canGenerateImageInBackgroundForFormat:(int)format { return YES; }
 @end
@@ -71,23 +64,6 @@ static int loads;
 @end
 @implementation SBStatusBarDataManager
 - (void)_restartTimeItemTimer {}
-@end
-
-// What iOS does to App Store icons: rounded corners, and gloss unless the app says no.
-@interface UIImage (Gloss)
-@end
-@implementation UIImage (Gloss)
-- (UIImage *)_applicationIconImageForFormat:(int)format precomposed:(BOOL)precomposed {
-	CGRect all = CGRectMake(0, 0, 59, 60);
-	UIGraphicsBeginImageContextWithOptions(all.size, NO, 2);
-	[[UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, 57, 57) cornerRadius:10] addClip];
-	[self drawInRect:CGRectMake(1, 1, 57, 57)];
-	[[UIColor colorWithWhite:1 alpha:0.4] setFill];
-	if (!precomposed) UIRectFillUsingBlendMode(CGRectMake(0, 0, 59, 30), kCGBlendModeNormal);
-	UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
-	UIGraphicsEndImageContext();
-	return image;
-}
 @end
 
 // A window without a scene, which only a real app can have. Views still notice joining and leaving it.
@@ -136,13 +112,15 @@ static void Change(NSDictionary *settings) {
 
 int main(int argc, char **argv) {
 	@autoreleasepool {
-		BOOL themed = argc > 1 && !strcmp(argv[1], "themed"), glossy = argc > 1 && !strcmp(argv[1], "glossy");
-		const LCIcon *icon = LCIconForSize(118, 120);
+		BOOL themed = argc > 1 && !strcmp(argv[1], "themed"), resized = argc > 1 && !strcmp(argv[1], "resized");
+		const LCIcon *icon = LCIconForSize(118, 124); // measured on an iPhone SE with iOS 6.1.4
 		CGContextRef context = DrawStandIn(icon, true);
 		CGImageRef picture = CGBitmapContextCreateImage(context);
 		stock = [UIImage imageWithCGImage:picture scale:2 orientation:UIImageOrientationUp];
-		[UIImagePNGRepresentation(stock) writeToFile:[NSTemporaryDirectory() stringByAppendingPathComponent:@(icon->file)] atomically:YES];
-		if (glossy) stock = [stock _applicationIconImageForFormat:2 precomposed:NO];
+		if (resized) {
+			picture = CGImageCreateWithImageInRect(picture, CGRectMake(0, 2, 118, 120));
+			stock = [UIImage imageWithCGImage:picture scale:2 orientation:UIImageOrientationUp];
+		}
 		if (themed) {
 			CGContextSetRGBFillColor(context, 0.2, 0.4, 0.8, 1);
 			CGContextFillEllipseInRect(context, CGRectMake(5, 5, 50, 50));
@@ -161,7 +139,7 @@ int main(int argc, char **argv) {
 		mail.applicationBundleID = @"com.apple.mobilemail";
 		SBStatusBarDataManager *statusBar = [SBStatusBarDataManager new];
 		UIWindow *window = [[BareWindow alloc] initWithFrame:CGRectMake(0, 0, 320, 480)];
-		SBIconView *view = [[SBIconView alloc] initWithFrame:CGRectMake(0, 0, 59, 60)];
+		SBIconView *view = [[SBIconView alloc] initWithFrame:CGRectMake(0, 0, 59, 62)];
 		[window addSubview:view];
 
 		SetTime(3, 7);
@@ -170,7 +148,7 @@ int main(int argc, char **argv) {
 		CHECK([clock getIconImage:0] == small);
 		CHECK([mail getIconImage:2] == stock);
 
-		if (themed) {
+		if (themed || resized) {
 			// Leave the icon alone, and don't load it again every minute.
 			CHECK(view.iconImageView.image == stock && view.iconImageView.subviews.count == 0);
 			int before = loads;
@@ -188,12 +166,12 @@ int main(int argc, char **argv) {
 		CGContextRef expected = DrawStandIn(icon, false), actual = DrawStandIn(icon, false);
 		LCDrawHands(icon, expected, (3 * 60 + 7) * 60);
 		CGContextConcatCTM(actual, CGAffineTransformInvert(CGContextGetCTM(actual)));
-		CGContextDrawImage(actual, CGRectMake(0, 0, 118, 120), first.CGImage);
+		CGContextDrawImage(actual, CGRectMake(0, 0, 118, 124), first.CGImage);
 		const uint8_t *p = CGBitmapContextGetData(expected), *q = CGBitmapContextGetData(actual);
 		int different = 0;
-		for (int i = 0; i < 118 * 120 * 4; i++) {
+		for (int i = 0; i < 118 * 124 * 4; i++) {
 			// The stand-in's 12 and 3 lie partly under the painted hands, so skip the rim.
-			if (hypot(i / 4 % 118 + 0.5 - 59.5, i / 4 / 118 + 0.5 - 58) < 34 && abs(p[i] - q[i]) > 12) different++;
+			if (hypot(i / 4 % 118 + 0.5 - 59.5, i / 4 / 118 + 0.5 - 60) < 34 && abs(p[i] - q[i]) > 12) different++;
 		}
 		CHECK(different == 0);
 

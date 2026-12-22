@@ -1,6 +1,6 @@
 Package: com.andrewcolumbus.liveclock
 Name: LiveClock
-Version: 1.1
+Version: 1.2
 Architecture: iphoneos-arm
 Description: Makes the Clock icon on the home screen show the real time, with a moving second hand.
 Maintainer: Andrew Columbus

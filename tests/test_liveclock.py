@@ -11,7 +11,6 @@ ROOT = Path(__file__).parent.parent
 TWEAK = ROOT / "LiveClock"
 THEOS = Path(os.environ.get("THEOS", Path.home() / "theos"))
 LOGOS = THEOS / "vendor/logos/bin/logos.pl"
-IOS6 = THEOS / "sdks/iPhoneOS6.0.sdk/System/Library"
 SDK = Path(subprocess.run(["xcrun", "--sdk", "macosx", "--show-sdk-path"],
                           capture_output=True, text=True).stdout.strip())
 UIKIT = SDK / "System/iOSSupport"
@@ -32,7 +31,7 @@ class LiveClockTest(unittest.TestCase):
         return [f'-DLC_ID="livetest.{os.getpid()}.{name}"', f'-DLC_SETTINGS_PATH=@"{self.tmp}/{name}.plist"']
 
     def run_test(self, *command):
-        # The settings file and Apple's icon belong to one run each.
+        # The settings file belongs to one run.
         for old in self.tmp.glob("*.plist"):
             old.unlink()
         result = subprocess.run(command, capture_output=True, text=True, timeout=120,
@@ -54,9 +53,8 @@ class LiveClockTest(unittest.TestCase):
                         "-Wno-objc-method-access", "-Wno-objc-designated-initializers", "-Wno-objc-protocol-method-implementation",
                         source, TWEAK / "Clock.c", ROOT / "tests/liveclock_tweak_test.m", "-o", program], check=True)
         self.run_test(program)
-        # Cydia had moved the Applications folder, so iOS added gloss, and LiveClock 1.0 stayed at 10:15.
-        self.run_test(program, "glossy")
         self.run_test(program, "themed")
+        self.run_test(program, "resized")  # Status must not say that it is still waiting
 
     @unittest.skipUnless(UIKIT.is_dir() and (THEOS / "vendor/include/Preferences").is_dir(), "needs UIKit for Mac and Theos")
     def test_settings_page(self):
@@ -73,12 +71,6 @@ class LiveClockTest(unittest.TestCase):
         self.assertEqual(entry["detail"], info["NSPrincipalClass"])
         self.assertIn(f"BUNDLE_NAME = {entry['bundle']}\n", (TWEAK / "prefs/Makefile").read_text())
         self.assertIn(f"@implementation {entry['detail']}\n", (TWEAK / "prefs/LCSettingsPane.m").read_text())
-
-    @unittest.skipUnless(IOS6.is_dir(), "needs the iOS 6.0 SDK")
-    def test_ios_6_can_redo_the_gloss(self):
-        symbols = subprocess.run(["nm", "-arch", "armv7", IOS6 / "Frameworks/UIKit.framework/UIKit"],
-                                 capture_output=True, text=True).stdout
-        self.assertIn("_applicationIconImageForFormat:precomposed:]", symbols)
 
 
 if __name__ == "__main__":
