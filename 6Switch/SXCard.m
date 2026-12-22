@@ -1,8 +1,43 @@
 #import "SXCard.h"
 #import <QuartzCore/QuartzCore.h>
+#import <UIKit/UIGestureRecognizerSubclass.h>
 #import "SXLayout.h"
 #import "SXMaterials.h"
 #import "SXSystem.h"
+
+// Gives up as soon as the finger goes sideways, so that the row scrolls without a delay.
+@interface SXSwipe : UIPanGestureRecognizer
+@end
+
+@implementation SXSwipe {
+	CGPoint _start;
+	BOOL _vertical;
+}
+
+- (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event {
+	_start = [[touches anyObject] locationInView:nil];
+	[super touchesBegan:touches withEvent:event];
+}
+
+- (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event {
+	if (!_vertical) {
+		CGPoint now = [[touches anyObject] locationInView:nil];
+		// The window doesn't turn with the phone, so measure along the card.
+		CGPoint from = [self.view convertPoint:_start fromView:nil], to = [self.view convertPoint:now fromView:nil];
+		SXDirection direction = SXDragDirection(to.x - from.x, to.y - from.y);
+		if (direction == SXSideways) self.state = UIGestureRecognizerStateFailed;
+		if (direction != SXVertical) return;
+		_vertical = YES;
+	}
+	[super touchesMoved:touches withEvent:event];
+}
+
+- (void)reset {
+	[super reset];
+	_vertical = NO;
+}
+
+@end
 
 @implementation SXCard {
 	UIView *_body; // moves with the finger, so the card's own frame stays put
@@ -45,7 +80,7 @@
 		_title.text = SXAppName(identifier);
 		[_body addSubview:_title];
 
-		_pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(panned:)];
+		_pan = [[SXSwipe alloc] initWithTarget:self action:@selector(panned:)];
 		[self addGestureRecognizer:_pan];
 		[self addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapped)]];
 		[self addGestureRecognizer:[[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(held:)]];
@@ -79,13 +114,6 @@
 	if (!image) return;
 	_preview.image = image;
 	[self setNeedsLayout];
-}
-
-// Only vertical drags belong to the card. Sideways ones scroll the row.
-- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gesture {
-	if (gesture != _pan) return YES;
-	CGPoint velocity = [_pan velocityInView:self];
-	return fabs(velocity.y) > fabs(velocity.x);
 }
 
 - (void)panned:(UIPanGestureRecognizer *)pan {

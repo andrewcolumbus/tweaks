@@ -5,7 +5,7 @@
 - (void)refresh;
 @end
 
-@interface SXTogglesPage : SXPage // rocker switches and brightness
+@interface SXTogglesPage : SXPage // glass switches and brightness
 @end
 
 @interface SXMusicPage : SXPage // album art, controls and volume

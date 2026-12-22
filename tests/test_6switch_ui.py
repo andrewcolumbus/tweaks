@@ -1,6 +1,7 @@
 """Runs 6Switch's tray on this Mac, through Apple's UIKit for Mac.
 
-To save pictures of it, set SIXSWITCH_PICTURES to a folder.
+To save pictures of it, set SIXSWITCH_PICTURES to a folder. For the real symbols in them, set
+SIXSWITCH_SYSTEM to the root of an unpacked iOS 6 system.
 """
 
 import os
@@ -22,11 +23,12 @@ class SixSwitchUITest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / "ui"
             # SXSystem.m is left out: the test supplies a fake SpringBoard in its place.
-            sources = [TWEAK / name for name in ("SXTray.m", "SXCard.m", "SXPages.m", "SXMaterials.m", "SXShots.m", "SXLayout.c")]
+            sources = [TWEAK / name for name in ("SXTray.m", "SXCard.m", "SXPages.m", "SXGlyphs.m", "SXMaterials.m", "SXShots.m", "SXLayout.c")]
             subprocess.run(
                 ["xcrun", "--sdk", "macosx", "clang", "-target", f"{os.uname().machine}-apple-ios15.0-macabi",
                  "-isystem", UIKIT / "usr/include", "-iframework", UIKIT / "System/Library/Frameworks",
-                 "-fobjc-arc", "-w", f'-DSX_SHOTS_FOLDER=@"{tmp}/shots"', "-I", TWEAK, *sources, ROOT / "tests/6switch_ui_test.m",
+                 "-fobjc-arc", "-w", f'-DSX_SHOTS_FOLDER=@"{tmp}/shots"',
+                 f'-DSX_SYSTEM_ROOT=@"{os.environ.get("SIXSWITCH_SYSTEM", f"{tmp}/system")}"', "-I", TWEAK, *sources, ROOT / "tests/6switch_ui_test.m",
                  "-framework", "UIKit", "-framework", "Foundation", "-framework", "CoreGraphics",
                  "-framework", "QuartzCore", "-o", binary],
                 check=True,

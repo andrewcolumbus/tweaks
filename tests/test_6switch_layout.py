@@ -28,6 +28,7 @@ class LayoutTest(unittest.TestCase):
             ("SXCardX", c_float, [c_int, Metrics]),
             ("SXContentWidth", c_float, [c_int, Metrics]),
             ("SXSnapOffset", c_float, [c_float] * 6),
+            ("SXDragDirection", c_int, [c_float, c_float]),
             ("SXDragAlpha", c_float, [c_float, c_float]),
             ("SXShouldClose", c_bool, [c_float, c_float, c_float]),
         ):
@@ -75,13 +76,34 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(self.snap(640, 300, -2), 320, "apps to music")
         self.assertEqual(self.snap(320, -200, -3), 0, "music to toggles")
         self.assertEqual(self.snap(0, 900, 3), 320, "a hard swipe still stops at music")
-        self.assertEqual(self.snap(320, 350), 320, "a nudge goes back")
+        self.assertEqual(self.snap(320, 340), 320, "a nudge goes back")
         self.assertEqual(self.snap(0, -50, -1), 0, "nothing before the toggles")
+
+    def test_a_short_swipe_is_enough(self):
+        self.assertEqual(self.snap(640, 600), 320, "an eighth of the page")
+        self.assertEqual(self.snap(320, 325, 0.1), 640, "a light flick")
+        self.assertEqual(self.snap(640, 660), 760, "on by one card")
+        self.assertEqual(self.snap(880, 875, -0.1), 760, "back by one card")
+        self.assertEqual(self.snap(1000, 980), 880, "back from the end, where cards don't line up")
+        self.assertEqual(self.snap(760, 765), 760, "a nudge stays")
 
     def test_cards_line_up_and_a_hard_swipe_back_stops_at_the_first(self):
         self.assertEqual(self.snap(640, 870, 1), 880)
         self.assertEqual(self.snap(880, 5000, 4), 1000, "stops at the last card")
         self.assertEqual(self.snap(880, 100, -4), 640)
+
+    def test_only_a_clearly_vertical_start_grabs_a_card(self):
+        undecided, sideways, vertical = range(3)
+        for dx, dy, expected, why in (
+            (5, 0, sideways, "straight across"),
+            (-5, 7, sideways, "a thumb's arc, steeper than it is wide"),
+            (0, 12, vertical, "straight down"),
+            (-4, -12, vertical, "up, leaning a little"),
+            (2, 3, undecided, "too early to tell"),
+            (1, 8, undecided, "probably down, but wait"),
+        ):
+            with self.subTest(why):
+                self.assertEqual(self.c.SXDragDirection(dx, dy), expected)
 
 
 if __name__ == "__main__":

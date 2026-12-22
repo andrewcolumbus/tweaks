@@ -1,9 +1,9 @@
-// The steel, glass and lamps that 6Switch is made of, all drawn in code.
+// The steel and glass that 6Switch is made of, all drawn in code.
 #import <UIKit/UIKit.h>
 
 typedef enum { SXGlyphPrevious, SXGlyphPlay, SXGlyphPause, SXGlyphNext } SXGlyph;
 
-UIImage *SXRocker(BOOL on);                          // a rocker switch with a lamp
+UIImage *SXGlassSwitch(UIImage *glyph, BOOL on);     // a glass button that lights its symbol blue
 UIImage *SXSteelButton(SXGlyph glyph, BOOL pressed); // a round button with an engraved symbol
 UIImage *SXSteelKnob(void);
 UIImage *SXSliderTrack(BOOL lit);                    // stretches sideways

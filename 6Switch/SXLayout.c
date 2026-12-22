@@ -26,15 +26,27 @@ float SXContentWidth(int count, SXMetrics metrics) {
 
 float SXSnapOffset(float start, float target, float velocity, float pageWidth, float step, float maximum) {
 	float apps = SX_APPS_PAGE * pageWidth;
+	float moved = target - start;
 	if (start > apps + 1 && target <= apps) return apps; // a hard swipe stops at the first card
 	if (start > apps - 1 && target > apps) {
-		return clamp(apps + roundf((target - apps) / step) * step, apps, maximum);
+		// Even a short swipe moves on by a card.
+		float from = (start - apps) / step, card = roundf((target - apps) / step);
+		if (velocity > 0.05f || moved > 0.12f * step) card = fmaxf(card, floorf(from + 0.01f) + 1);
+		else if (velocity < -0.05f || moved < -0.12f * step) card = fminf(card, ceilf(from - 0.01f) - 1);
+		return clamp(apps + card * step, apps, maximum);
 	}
 	int page = (int)(start / pageWidth + 0.5f);
-	float moved = target - start;
-	if (velocity > 0.2f || moved > 0.3f * pageWidth) page++;
-	else if (velocity < -0.2f || moved < -0.3f * pageWidth) page--;
+	if (velocity > 0.05f || moved > 0.12f * pageWidth) page++;
+	else if (velocity < -0.05f || moved < -0.12f * pageWidth) page--;
 	return clamp(page, 0, SX_APPS_PAGE) * pageWidth;
+}
+
+SXDirection SXDragDirection(float dx, float dy) {
+	float across = fabsf(dx), along = fabsf(dy);
+	// A scroll view waits for 10 points, so deciding by 4 never holds it up.
+	if (across >= 4 && along < 2 * across) return SXSideways;
+	if (along >= 10 && along >= 2 * across) return SXVertical;
+	return SXUndecided;
 }
 
 float SXDragAlpha(float dy, float cardHeight) {

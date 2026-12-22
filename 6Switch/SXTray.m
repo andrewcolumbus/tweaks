@@ -38,7 +38,6 @@ enum { AlertQuitAll = 1, AlertQuitPlaying };
 		_scroller.showsHorizontalScrollIndicator = NO;
 		_scroller.delaysContentTouches = NO;
 		_scroller.scrollsToTop = NO;
-		_scroller.decelerationRate = UIScrollViewDecelerationRateFast;
 		_scroller.delegate = self;
 		[self addSubview:_scroller];
 
@@ -108,6 +107,9 @@ static void hideStock(UIView *view, UIView *background, UIView *tray) {
 
 - (void)scrollViewWillBeginDragging:(UIScrollView *)scroller {
 	_dragStart = scroller.contentOffset.x;
+	// Cards glide on. Pages snap over.
+	BOOL cards = _dragStart > SX_APPS_PAGE * scroller.bounds.size.width - 1;
+	scroller.decelerationRate = cards ? UIScrollViewDecelerationRateNormal : UIScrollViewDecelerationRateFast;
 }
 
 - (void)scrollViewWillEndDragging:(UIScrollView *)scroller withVelocity:(CGPoint)velocity targetContentOffset:(inout CGPoint *)target {

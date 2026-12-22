@@ -90,6 +90,8 @@ static void addTriangle(UIBezierPath *path, CGFloat fromX, CGFloat toX) {
 }
 
 UIImage *SXSteelButton(SXGlyph glyph, BOOL pressed) {
+	static UIImage *drawn[4][2]; // music updates ask for these often
+	if (drawn[glyph][pressed]) return drawn[glyph][pressed];
 	UIBezierPath *path = [UIBezierPath bezierPath];
 	switch (glyph) {
 		case SXGlyphPrevious: addTriangle(path, 8, 0); addTriangle(path, 16, 8); break;
@@ -100,7 +102,7 @@ UIImage *SXSteelButton(SXGlyph glyph, BOOL pressed) {
 			[path appendPath:[UIBezierPath bezierPathWithRect:CGRectMake(10, 0, 4, 14)]];
 			break;
 	}
-	return draw(CGSizeMake(46, 48), ^(CGContextRef context) {
+	drawn[glyph][pressed] = draw(CGSizeMake(46, 48), ^(CGContextRef context) {
 		// The dark ring is the hole that the button sits in.
 		shade(context, oval(CGRectMake(1, 1, 44, 44)), BLACK(0.75), WHITE(0.16));
 		CGRect box = CGRectMake(4, 4, 38, 38);
@@ -116,63 +118,57 @@ UIImage *SXSteelButton(SXGlyph glyph, BOOL pressed) {
 		[RGB(0x25282c) setFill];
 		[path fill];
 	});
+	return drawn[glyph][pressed];
 }
 
-UIImage *SXRocker(BOOL on) {
-	return draw(CGSizeMake(50, 74), ^(CGContextRef context) {
-		CGRect plate = CGRectMake(3, 2, 44, 66);
+// Draws glyph as large as fits in box, colored from top to bottom.
+static UIImage *tinted(UIImage *glyph, CGSize size, CGRect box, UIColor *top, UIColor *bottom) {
+	CGFloat scale = MIN(box.size.width / glyph.size.width, box.size.height / glyph.size.height);
+	CGSize fit = CGSizeMake(glyph.size.width * scale, glyph.size.height * scale);
+	return draw(size, ^(CGContextRef context) {
+		CGContextSetInterpolationQuality(context, kCGInterpolationHigh);
+		[glyph drawInRect:CGRectMake(CGRectGetMidX(box) - fit.width / 2, CGRectGetMidY(box) - fit.height / 2, fit.width, fit.height)];
+		CGContextSetBlendMode(context, kCGBlendModeSourceIn);
+		CGGradientRef gradient = newGradient(top, bottom);
+		CGContextDrawLinearGradient(context, gradient, CGPointMake(0, CGRectGetMinY(box)), CGPointMake(0, CGRectGetMaxY(box)),
+		                            kCGGradientDrawsBeforeStartLocation | kCGGradientDrawsAfterEndLocation);
+		CGGradientRelease(gradient);
+	});
+}
+
+UIImage *SXGlassSwitch(UIImage *glyph, BOOL on) {
+	const CGSize size = CGSizeMake(62, 64);
+	const CGRect plate = CGRectMake(3, 2, 56, 56);
+	const CGRect face = CGRectInset(plate, 4, 4);
+	const CGRect box = CGRectInset(plate, 13, 14);
+	UIImage *symbol = on ? tinted(glyph, size, box, RGB(0xa8deff), RGB(0x1a8cff)) : tinted(glyph, size, box, RGB(0x8b9096), RGB(0x64696f));
+	return draw(size, ^(CGContextRef context) {
 		CGContextSaveGState(context);
 		CGContextSetShadowWithColor(context, CGSizeMake(0, 2), 3, BLACK(0.7).CGColor);
 		[RGB(0x4a4d51) setFill];
-		[rounded(plate, 8) fill];
+		[rounded(plate, 12) fill];
 		CGContextRestoreGState(context);
-		shade(context, rounded(plate, 8), RGB(0xf4f5f7), RGB(0x6b6f74));
-		shade(context, rounded(CGRectInset(plate, 1.5, 1.5), 7), RGB(0xb4b8bd), RGB(0x868b91));
+		shade(context, rounded(plate, 12), RGB(0xf4f5f7), RGB(0x6b6f74));
+		shade(context, rounded(CGRectInset(plate, 1.5, 1.5), 11), RGB(0xb4b8bd), RGB(0x868b91));
+		[RGB(0x060607) setFill];
+		[rounded(CGRectInset(face, -1, -1), 9) fill];
+		shade(context, rounded(face, 8), RGB(0x2b2e33), RGB(0x101114));
 
-		CGRect well = CGRectInset(plate, 6, 6);
-		[RGB(0x0a0a0b) setFill];
-		[rounded(well, 4) fill];
-
-		// The pressed half falls into shadow and the raised half catches the light.
-		CGRect rocker = CGRectInset(well, 2, 2);
-		CGFloat half = rocker.size.height / 2;
-		CGRect top = CGRectMake(rocker.origin.x, rocker.origin.y, rocker.size.width, half);
-		CGRect bottom = CGRectOffset(top, 0, half);
 		CGContextSaveGState(context);
-		[rounded(rocker, 3) addClip];
-		UIBezierPath *topPath = [UIBezierPath bezierPathWithRect:top], *bottomPath = [UIBezierPath bezierPathWithRect:bottom];
-		if (on) {
-			shade(context, topPath, RGB(0x111214), RGB(0x323438));
-			shade(context, bottomPath, RGB(0x666a6f), RGB(0x34373a));
-			[WHITE(0.4) setFill];
-			CGContextFillRect(context, CGRectMake(bottom.origin.x, CGRectGetMaxY(bottom) - 1.5, bottom.size.width, 1.5));
+		[rounded(face, 8) addClip];
+		if (on) { // light spills onto the glass around the symbol
+			glow(context, CGPointMake(CGRectGetMidX(face), CGRectGetMidY(face)), 30, [UIColor colorWithRed:0.1 green:0.5 blue:1 alpha:0.55], [UIColor colorWithRed:0 green:0.4 blue:1 alpha:0]);
+			CGContextSetShadowWithColor(context, CGSizeZero, 7, RGB(0x2f9dff).CGColor);
+			[symbol drawAtPoint:CGPointZero];
+			CGContextSetShadowWithColor(context, CGSizeZero, 2.5, RGB(0x7cc8ff).CGColor);
 		} else {
-			shade(context, topPath, RGB(0x6c7075), RGB(0x474a4e));
-			shade(context, bottomPath, RGB(0x25272a), RGB(0x111214));
-			[WHITE(0.45) setFill];
-			CGContextFillRect(context, CGRectMake(top.origin.x, top.origin.y, top.size.width, 1.5));
+			CGContextSetShadowWithColor(context, CGSizeMake(0, -1), 0, BLACK(0.8).CGColor);
 		}
-		[BLACK(0.6) setFill];
-		CGContextFillRect(context, CGRectMake(rocker.origin.x, CGRectGetMinY(bottom) - 0.5, rocker.size.width, 1));
-
-		CGPoint center = CGPointMake(CGRectGetMidX(top), CGRectGetMidY(top));
-		if (on) glow(context, center, 20, [UIColor colorWithRed:1 green:0.6 blue:0.1 alpha:0.65], [UIColor colorWithRed:1 green:0.5 blue:0 alpha:0]);
+		[symbol drawAtPoint:CGPointZero];
+		CGContextSetShadowWithColor(context, CGSizeZero, 0, NULL);
+		// The curved shine across the top of the glass.
+		shade(context, oval(CGRectMake(face.origin.x - 14, face.origin.y - 34, face.size.width + 28, 54)), WHITE(0.30), WHITE(0.05));
 		CGContextRestoreGState(context);
-
-		CGRect lamp = CGRectMake(center.x - 5, center.y - 5, 10, 10);
-		[BLACK(0.7) setFill];
-		[oval(CGRectInset(lamp, -1, -1)) fill];
-		CGContextSaveGState(context);
-		[oval(lamp) addClip];
-		glow(context, CGPointMake(center.x, center.y + 1), 6.5, on ? RGB(0xfff3b8) : RGB(0x6d3a12), on ? RGB(0xf08a00) : RGB(0x2c1505));
-		CGContextRestoreGState(context);
-		[WHITE(on ? 0.85 : 0.35) setFill];
-		[oval(CGRectMake(center.x - 2.5, center.y - 4, 4, 2.5)) fill];
-
-		[WHITE(0.5) setStroke]; // marks the off end
-		UIBezierPath *ring = oval(CGRectMake(center.x - 3, CGRectGetMidY(bottom) - 3, 6, 6));
-		ring.lineWidth = 1;
-		[ring stroke];
 	});
 }
 
@@ -180,7 +176,7 @@ UIImage *SXSliderTrack(BOOL lit) {
 	return [draw(CGSizeMake(15, 11), ^(CGContextRef context) {
 		shade(context, rounded(CGRectMake(0, 0, 15, 11), 5.5), BLACK(0.6), WHITE(0.22));
 		UIBezierPath *groove = rounded(CGRectMake(1, 1, 13, 9), 4.5);
-		if (lit) shade(context, groove, RGB(0xb75f00), RGB(0xffc14d));
+		if (lit) shade(context, groove, RGB(0x0a5fc4), RGB(0x6cc0ff));
 		else shade(context, groove, RGB(0x040405), RGB(0x2a2c2f));
 	}) resizableImageWithCapInsets:UIEdgeInsetsMake(0, 7, 0, 7)];
 }

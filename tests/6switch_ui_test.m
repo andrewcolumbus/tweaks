@@ -3,6 +3,8 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "SXCard.h"
+#import "SXGlyphs.h"
+#import "SXMaterials.h"
 #import "SXPages.h"
 #import "SXShots.h"
 #import "SXSystem.h"
@@ -108,6 +110,49 @@ static BOOL IsRed(UIImage *image, CGFloat x, CGFloat y) {
 	CGColorSpaceRelease(space);
 	return pixel[0] > 200 && pixel[2] < 60;
 }
+// How many pixels are clearly blue.
+static int Blue(UIImage *image) {
+	int width = CGImageGetWidth(image.CGImage), height = CGImageGetHeight(image.CGImage), count = 0;
+	NSMutableData *data = [NSMutableData dataWithLength:width * height * 4];
+	unsigned char *p = data.mutableBytes;
+	CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+	CGContextRef context = CGBitmapContextCreate(p, width, height, 8, width * 4, space, kCGImageAlphaPremultipliedLast);
+	CGContextDrawImage(context, CGRectMake(0, 0, width, height), image.CGImage);
+	CGContextRelease(context);
+	CGColorSpaceRelease(space);
+	for (int i = 0; i < width * height; i++, p += 4) count += p[2] > 150 && p[2] > p[0] + 60;
+	return count;
+}
+static void CheckGlyphs(void) {
+	NSFileManager *files = [NSFileManager defaultManager];
+	if (![files fileExistsAtPath:SX_SYSTEM_ROOT]) {
+		CHECK(SXToggleGlyph(SXToggleWiFi).size.width > 0); // still something without the files
+		// A made-up symbol: a white bar on the right, a dark shadow round it, and a white block on the left.
+		UIGraphicsBeginImageContextWithOptions(CGSizeMake(60, 40), NO, 1);
+		[[UIColor whiteColor] setFill];
+		UIRectFill(CGRectMake(0, 0, 20, 40));
+		[[UIColor colorWithWhite:0 alpha:0.6] setFill];
+		UIRectFill(CGRectMake(38, 8, 14, 28));
+		[[UIColor whiteColor] setFill];
+		UIRectFill(CGRectMake(40, 10, 10, 24));
+		NSData *png = UIImagePNGRepresentation(UIGraphicsGetImageFromCurrentImageContext());
+		UIGraphicsEndImageContext();
+		for (NSString *path in @[@"/System/Library/PreferenceBundles/AirPortSettings.bundle/Wi-Fi White 3@2x.png",
+		                         @"/System/Library/PrivateFrameworks/Conference.framework/barBluetooth@2x.png"]) {
+			NSString *file = [SX_SYSTEM_ROOT stringByAppendingString:path];
+			[files createDirectoryAtPath:file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:NULL];
+			[png writeToFile:file atomically:YES];
+		}
+		UIImage *wifi = SXToggleGlyph(SXToggleWiFi), *bluetooth = SXToggleGlyph(SXToggleBluetooth);
+		CHECK(CGImageGetWidth(wifi.CGImage) == 50 && CGImageGetHeight(wifi.CGImage) == 40);
+		CHECK(CGImageGetWidth(bluetooth.CGImage) == 10 && CGImageGetHeight(bluetooth.CGImage) == 24); // no speaker, no shadow
+	}
+	for (int i = 0; i < SXToggleCount; i++) {
+		CHECK(Blue(SXGlassSwitch(SXToggleGlyph(i), YES)) > 100);
+		CHECK(Blue(SXGlassSwitch(SXToggleGlyph(i), NO)) == 0);
+	}
+}
+
 static void CheckShots(void) {
 	CGSize size = CGSizeMake(100, 177);
 	CGRect tops[] = {{{0, 0}, {320, 60}}, {{0, 508}, {320, 60}}, {{260, 0}, {60, 568}}, {{0, 0}, {60, 568}}};
@@ -184,6 +229,7 @@ int main(int argc, char **argv) {
 		                         imp_implementationWithBlock(^(id alert) {}));
 
 		CheckShots();
+		CheckGlyphs();
 
 		// A stock bar whose background is too short and shares a view with the icons.
 		UIView *bar = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 238)];
@@ -221,6 +267,12 @@ int main(int argc, char **argv) {
 		Save(tray, folder, @"toggles.png");
 		CheckPagesFit(tray);
 
+		// A swipe across a slider reaches the page. Only the knob takes it.
+		for (UISlider *slider in All(tray, [UISlider class])) {
+			slider.value = 0;
+			CHECK([slider pointInside:CGPointMake(8, 17) withEvent:nil]);
+			CHECK(![slider pointInside:CGPointMake(slider.bounds.size.width - 8, 17) withEvent:nil]);
+		}
 		CHECK([Button(tray, @"Wi-Fi").accessibilityValue isEqual:@"On"]);
 		CHECK([Button(tray, @"Bluetooth").accessibilityValue isEqual:@"Off"]);
 		Press(Button(tray, @"Bluetooth"));

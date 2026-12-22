@@ -70,6 +70,24 @@ MD5sum: f8d7775834df448c1f2a45a3a082265c
 SHA1: 133aac400837d40b328c60e44674faa4b54b4726
 SHA256: c0dbc93df409b6f47cca85e23ed0d1359542bf849b16a8d0038f955a729ece21
 
+Package: com.andrewcolumbus.6switch
+Name: 6Switch
+Description: An app switcher with previews, toggles and media controls.
+Maintainer: Andrew Columbus
+Author: Andrew Columbus
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Architecture: iphoneos-arm
+Version: 1.3
+Installed-Size: 96
+Icon: file:///Library/Application%20Support/6Switch/icon.png
+Depiction: http://andrewcolumbus.me/tweaks/pkg/com.andrewcolumbus.6switch/depiction.html
+Filename: debs/com.andrewcolumbus.6switch_1.3_iphoneos-arm.deb
+Size: 47920
+MD5sum: 310294a7bb99f30709b40604c247e6ab
+SHA1: ba228c553f276c9c4aef20d1b6cfd9ca376b83b1
+SHA256: bb88db02d1a9f5f3ff9c95621930a2387bf7e074ed3ed9e977501152904f6c8c
+
 Package: com.andrewcolumbus.dark6
 Name: Dark6
 Description: Dark mode for all of iOS 6, in Dark, OLED Black or Dark Blue.

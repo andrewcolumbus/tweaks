@@ -1,7 +1,19 @@
 #import "SXPages.h"
 #import <QuartzCore/QuartzCore.h>
+#import "SXGlyphs.h"
 #import "SXMaterials.h"
 #import "SXSystem.h"
+
+// Only the knob takes touches, so a swipe across the rest of the slider changes page.
+@interface SXSlider : UISlider
+@end
+
+@implementation SXSlider
+- (BOOL)pointInside:(CGPoint)point withEvent:(UIEvent *)event {
+	CGRect knob = [self thumbRectForBounds:self.bounds trackRect:[self trackRectForBounds:self.bounds] value:self.value];
+	return CGRectContainsPoint(CGRectInset(knob, -12, -12), point);
+}
+@end
 
 @implementation SXPage
 
@@ -9,7 +21,7 @@
 }
 
 - (UISlider *)addSlider:(NSString *)name action:(SEL)action {
-	UISlider *slider = [[UISlider alloc] init];
+	UISlider *slider = [[SXSlider alloc] init];
 	[slider setThumbImage:SXSteelKnob() forState:UIControlStateNormal];
 	[slider setThumbImage:SXSteelKnob() forState:UIControlStateHighlighted];
 	[slider setMinimumTrackImage:SXSliderTrack(YES) forState:UIControlStateNormal];
@@ -36,10 +48,10 @@
 		for (int i = 0; i < SXToggleCount; i++) {
 			UIButton *button = [UIButton buttonWithType:UIButtonTypeCustom];
 			button.tag = i;
-			button.adjustsImageWhenHighlighted = NO;
+			UIImage *glyph = SXToggleGlyph(i);
 			button.accessibilityLabel = SXToggleName(i);
-			[button setImage:SXRocker(NO) forState:UIControlStateNormal];
-			[button setImage:SXRocker(YES) forState:UIControlStateSelected];
+			[button setImage:SXGlassSwitch(glyph, NO) forState:UIControlStateNormal];
+			[button setImage:SXGlassSwitch(glyph, YES) forState:UIControlStateSelected];
 			[button addTarget:self action:@selector(toggled:) forControlEvents:UIControlEventTouchUpInside];
 			[self addSubview:button];
 			[_switches addObject:button];
@@ -62,15 +74,15 @@
 - (void)layoutSubviews {
 	[super layoutSubviews];
 	CGFloat width = self.bounds.size.width, margin = 14;
-	// Switch 74, name 16, brightness 14 and 34. The rest is shared out between them.
-	CGFloat gap = floorf((self.bounds.size.height - 138) / 3), y = gap;
+	// Switch 64, name 16, brightness 14 and 34. The rest is shared out between them.
+	CGFloat gap = floorf((self.bounds.size.height - 128) / 3), y = gap;
 	CGFloat column = (width - 2 * margin) / SXToggleCount;
 	for (int i = 0; i < SXToggleCount; i++) {
 		CGFloat x = margin + i * column;
-		[_switches[i] setFrame:CGRectMake(floorf(x + (column - 50) / 2), y, 50, 74)];
-		[_names[i] setFrame:CGRectMake(x + 1, y + 74, column - 2, 16)];
+		[_switches[i] setFrame:CGRectMake(floorf(x + (column - 62) / 2), y, 62, 64)];
+		[_names[i] setFrame:CGRectMake(x + 1, y + 64, column - 2, 16)];
 	}
-	y += 90 + gap;
+	y += 80 + gap;
 	_brightnessName.frame = CGRectMake(margin + 6, y, width - 2 * margin, 14);
 	_brightness.frame = CGRectMake(margin, y + 14, width - 2 * margin, 34);
 }
@@ -108,6 +120,7 @@
 	UIButton *_play;
 	UIButton *_next;
 	UISlider *_volume;
+	UIImage *_record;
 }
 
 - (id)initWithFrame:(CGRect)frame {
@@ -124,6 +137,7 @@
 		_gloss = [[UIImageView alloc] init];
 		[_sleeve addSubview:_gloss];
 
+		_record = SXRecord(120);
 		_song = SXEngravedLabel(15, YES);
 		_artist = SXEngravedLabel(12, NO);
 		[self addSubview:_song];
@@ -178,7 +192,7 @@
 	NSString *song = SXNowPlayingTitle();
 	_song.text = song.length ? song : @"Nothing playing";
 	_artist.text = SXNowPlayingArtist();
-	_art.image = SXNowPlayingArtwork() ?: SXRecord(120);
+	_art.image = SXNowPlayingArtwork() ?: _record;
 	BOOL playing = SXIsPlaying();
 	[self setGlyph:playing ? SXGlyphPause : SXGlyphPlay on:_play];
 	_play.accessibilityLabel = playing ? @"Pause" : @"Play";
